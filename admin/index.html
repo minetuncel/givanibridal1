@@ -54,6 +54,8 @@
       <path class="g" d="M62 62Q82 54 100 68Q118 54 138 62L136 72Q126 70 116 72L118 112C138 160 154 220 170 282Q100 296 30 282C46 220 62 160 82 112L84 72Q74 70 64 72Z"/>
       <path class="f" d="M100 116C98 174 98 230 100 288M86 116Q72 186 58 284M114 116Q128 186 142 284"/>
     </symbol>
+    <symbol id="a-brief" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="a-file" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/></symbol>
     <symbol id="a-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
     <symbol id="a-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
     <symbol id="a-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
@@ -130,6 +132,7 @@
       <button data-page="dash" class="is-active"><svg><use href="#a-home"/></svg>Genel Bakış</button>
       <button data-page="bookings"><svg><use href="#a-cal"/></svg>Randevular<span class="pill" id="bBook" hidden></span></button>
       <button data-page="messages"><svg><use href="#a-mail"/></svg>Mesajlar<span class="pill" id="bMsg" hidden></span></button>
+      <button data-page="jobs"><svg><use href="#a-brief"/></svg>İş Başvuruları<span class="pill" id="bJob" hidden></span></button>
       <button data-page="products"><svg><use href="#a-dress"/></svg>Modeller</button>
       <button data-page="brides"><svg><use href="#a-heart"/></svg>Givani Gelinleri</button>
       <button data-page="show"><svg><use href="#a-image"/></svg>Defile Galerisi</button>
@@ -186,6 +189,18 @@
     <section class="page" data-page="messages" hidden>
       <header class="page__head"><h2>Mesajlar</h2><p class="muted">Sitedeki "Bize Ulaşın" formundan gelenler</p></header>
       <div class="list" id="messageList"></div>
+    </section>
+
+    <!-- İŞ BAŞVURULARI -->
+    <section class="page" data-page="jobs" hidden>
+      <header class="page__head">
+        <h2>İş Başvuruları</h2>
+        <div class="seg" id="jFilter">
+          <button data-f="all" class="is-active">Tümü</button><button data-f="new">Yeni</button><button data-f="review">İnceleniyor</button><button data-f="interview">Görüşme</button><button data-f="hired">İşe alındı</button><button data-f="rejected">Olumsuz</button>
+        </div>
+      </header>
+      <p class="muted jobs__note">Sitedeki "Bizimle çalışmak ister misiniz?" formundan gelen başvurular. Özgeçmişler kişisel veridir; değerlendirmesi biten başvuruları silmeniz önerilir.</p>
+      <div class="list" id="jobList"></div>
     </section>
 
     <!-- MODELLER -->

@@ -99,6 +99,7 @@
   }
   $$("#nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
 
+  const setJobBadge = (n) => { const j = $("#bJob"); j.textContent = n; j.hidden = !n; };
   const setBadges = (book, msg) => {
     const b = $("#bBook"), m = $("#bMsg");
     b.textContent = book; b.hidden = !book;
@@ -186,7 +187,7 @@
     if (c && c.ok) content = c;
     if (!r.ok) return;
     lastStats = r;
-    setBadges(r.newBookings, r.unread);
+    setBadges(r.newBookings, r.unread); setJobBadge(r.newJobs || 0);
     const label = days === 1 ? "bugün" : `son ${days} gün`;
     $("#kpis").innerHTML = `
       <div class="kpi kpi--dark"><span><i class="live-dot"></i>Şu an sitede</span><strong>${fmt(r.live)}</strong><em>son 5 dakika</em></div>
@@ -312,6 +313,91 @@
     } else if (del && confirm("Bu mesaj silinsin mi?")) {
       const r = await api("message", { id: del, delete: true });
       if (r.ok) { messages = messages.filter((x) => x.id !== del); renderMessages(); toast("Mesaj silindi"); }
+    }
+  });
+
+  // ================= İŞ BAŞVURULARI =================
+  const JOB_L = {
+    position: { tailor: "Terzi / Dikiş ustası", pattern: "Modelist", embroidery: "Nakış ve işleme ustası", sales: "Satış danışmanı", fitting: "Prova asistanı", social: "Sosyal medya / içerik", intern: "Stajyer", other: "Diğer" },
+    workType: { full: "Tam zamanlı", part: "Yarı zamanlı", intern: "Staj" },
+    experience: { 0: "Deneyimi yok", 1: "1 yıldan az", 2: "1–3 yıl", 3: "3–5 yıl", 4: "5 yıldan fazla" },
+    education: { 1: "İlköğretim", 2: "Lise", 3: "Meslek lisesi / kurs", 4: "Ön lisans", 5: "Lisans", 6: "Yüksek lisans" },
+    start: { now: "Hemen başlayabilir", "2w": "2 hafta içinde", "1m": "1 ay içinde", later: "Daha sonra" },
+    status: { new: "Yeni", review: "İnceleniyor", interview: "Görüşme", hired: "İşe alındı", rejected: "Olumsuz" }
+  };
+  let jobs = [], jFilter = "all";
+  const fileSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  const linkOf = (s) => {
+    s = String(s || "").trim();
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^@?[\w.]{2,30}$/.test(s)) return "https://www.instagram.com/" + s.replace(/^@/, "") + "/";
+    return "";
+  };
+  function renderJobs() {
+    const list = jobs.filter((j) => jFilter === "all" || j.status === jFilter);
+    $("#jobList").innerHTML = list.length ? list.map((j) => {
+      const pos = j.position === "other" && j.positionOther ? j.positionOther : (JOB_L.position[j.position] || j.position);
+      const facts = [
+        j.workType && JOB_L.workType[j.workType], j.experience && "Deneyim: " + JOB_L.experience[j.experience],
+        j.education && JOB_L.education[j.education], j.start && JOB_L.start[j.start], j.city
+      ].filter(Boolean);
+      const pl = linkOf(j.portfolio);
+      return `
+      <div class="item job${j.status === "new" ? " is-new" : ""}">
+        <div class="item__main">
+          <div class="item__title">${esc(j.name)} <span class="tag">${esc(pos)}</span> ${j.status === "new" ? '<span class="tag tag--dark">Yeni</span>' : ""}</div>
+          <div class="item__meta"><a href="tel:${esc(j.phone)}">${esc(j.phone)}</a><a href="mailto:${esc(j.email)}">${esc(j.email)}</a><span>${esc(ago(j.createdAt))}</span>${j.lang && j.lang !== "tr" ? `<span>Dil: ${esc(LANG[j.lang] || j.lang)}</span>` : ""}</div>
+          ${facts.length ? `<div class="job__facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+          ${j.lastJob ? `<div class="job__row"><b>Son iş:</b> ${esc(j.lastJob)}</div>` : ""}
+          ${j.skills ? `<div class="job__row"><b>Yetenekler:</b> ${esc(j.skills)}</div>` : ""}
+          ${j.cover ? `<div class="item__text">${esc(j.cover)}</div>` : ""}
+          <div class="job__files">
+            ${j.cv ? `<button class="job__cv" data-cv="${esc(j.id)}"><svg><use href="#a-file"/></svg><span>${esc(j.cv.name)}</span><em>${fileSize(j.cv.size || 0)}</em></button>` : `<span class="muted">Özgeçmiş dosyası eklenmemiş</span>`}
+            ${j.portfolio ? (pl ? `<a class="job__link" href="${esc(pl)}" target="_blank" rel="noopener noreferrer">${esc(j.portfolio)}</a>` : `<span class="muted">${esc(j.portfolio)}</span>`) : ""}
+          </div>
+        </div>
+        <div class="item__actions">
+          <select data-jstatus="${esc(j.id)}" aria-label="Durum">${Object.entries(JOB_L.status).map(([k, v]) => `<option value="${k}"${j.status === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+          <a class="icon-btn" href="https://wa.me/${waNum(j.phone)}?text=${encodeURIComponent("Merhaba " + j.name + ", Givani Bridal'a yaptığınız iş başvurusu için teşekkür ederiz.")}" target="_blank" rel="noopener" title="WhatsApp ile yaz" aria-label="WhatsApp ile yaz"><svg><use href="#i-whatsapp"/></svg></a>
+          <a class="icon-btn" href="mailto:${esc(j.email)}?subject=${encodeURIComponent("Givani Bridal iş başvurunuz")}" title="E-posta gönder" aria-label="E-posta gönder"><svg><use href="#a-mail"/></svg></a>
+          <button class="icon-btn" data-del-job="${esc(j.id)}" title="Sil" aria-label="Sil"><svg><use href="#a-trash"/></svg></button>
+        </div>
+      </div>`;
+    }).join("") : `<p class="empty">${jobs.length ? "Bu durumda başvuru yok." : "Henüz iş başvurusu yok."}</p>`;
+    setJobBadge(jobs.filter((j) => j.status === "new").length);
+  }
+  loaders.jobs = async () => { const r = await api("jobs"); if (r.ok) { jobs = r.items; renderJobs(); } };
+  $$("#jFilter button").forEach((b) => b.addEventListener("click", () => {
+    jFilter = b.dataset.f; $$("#jFilter button").forEach((x) => x.classList.toggle("is-active", x === b)); renderJobs();
+  }));
+  $("#jobList").addEventListener("change", async (e) => {
+    const id = e.target.dataset.jstatus; if (!id) return;
+    const r = await api("job", { id, status: e.target.value });
+    if (r.ok) { const j = jobs.find((x) => x.id === id); j.status = r.item.status; renderJobs(); toast("Durum güncellendi"); }
+  });
+  $("#jobList").addEventListener("click", async (e) => {
+    const cv = e.target.closest("[data-cv]")?.dataset.cv;
+    const del = e.target.closest("[data-del-job]")?.dataset.delJob;
+    if (cv) {
+      const j = jobs.find((x) => x.id === cv);
+      const btn = e.target.closest("[data-cv]"); btn.disabled = true;
+      try {
+        const res = await fetch("/api/admin?a=cv&id=" + encodeURIComponent(cv), { headers: { "X-GV": "1" }, credentials: "same-origin" });
+        const r = await res.json();
+        if (!r.ok) throw 0;
+        const bin = atob(r.d), arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([arr], { type: r.m }));
+        const a = document.createElement("a");
+        a.href = url; a.download = (j && j.cv && j.cv.name) || "ozgecmis";
+        if (/pdf|image/.test(r.m)) { a.target = "_blank"; a.removeAttribute("download"); }
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (j && j.status === "new") { const u = await api("job", { id: cv, status: "review" }); if (u.ok) { j.status = "review"; renderJobs(); } }
+      } catch { toast("Dosya açılamadı"); } finally { btn.disabled = false; }
+    } else if (del && confirm("Bu başvuru ve özgeçmiş dosyası kalıcı olarak silinsin mi?")) {
+      const r = await api("job", { id: del, delete: true });
+      if (r.ok) { jobs = jobs.filter((x) => x.id !== del); renderJobs(); toast("Başvuru silindi"); }
     }
   });
 

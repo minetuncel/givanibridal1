@@ -236,7 +236,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   };
 
-  const LAYER_EVENTS = { show: "gallery_open", brides: "brides_open", size: "size_guide_open", ship: "shipping_open" };
+  const LAYER_EVENTS = { show: "gallery_open", brides: "brides_open", size: "size_guide_open", ship: "shipping_open", job: "job_open" };
   const openLayer = (name) => {
     const prev = document.activeElement;
     closeAll();
@@ -402,6 +402,82 @@
     else msg.innerHTML = `${esc(t("form.error"))} <a data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">WhatsApp</a>`;
     msg.hidden = false;
   });
+
+  // ================= İŞ BAŞVURUSU =================
+  const jForm = $("#jobForm");
+  const JOB_TYPES = {
+    "application/pdf": 1, "application/msword": 1, "image/jpeg": 1, "image/png": 1,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": 1
+  };
+  const JOB_MAX = 3 * 1024 * 1024;
+  const jobFileType = (f) => {
+    if (JOB_TYPES[f.type]) return f.type;
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    return { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" }[ext] || "";
+  };
+  const jFile = jForm.elements.cv, jFileName = $("#jobFileName");
+  const setFileLabel = () => {
+    const f = jFile.files[0];
+    jFileName.classList.toggle("has-file", !!f);
+    jFileName.textContent = f ? `${f.name} · ${f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB"}` : t("job.cvHint");
+  };
+  jFile.addEventListener("change", () => {
+    const f = jFile.files[0], msg = $("#jobMsg");
+    msg.hidden = true;
+    if (f && !jobFileType(f)) { jFile.value = ""; msg.textContent = t("job.fileType"); msg.hidden = false; }
+    else if (f && f.size > JOB_MAX) { jFile.value = ""; msg.textContent = t("job.fileBig"); msg.hidden = false; }
+    setFileLabel();
+  });
+  jForm.elements.position.addEventListener("change", (e) => { $("#jobOtherWrap").hidden = e.target.value !== "other"; });
+  jForm.addEventListener("input", (e) => { e.target.classList.remove("is-invalid"); e.target.closest(".jf__consent")?.classList.remove("is-invalid"); });
+  jForm.addEventListener("change", (e) => { e.target.classList.remove("is-invalid"); e.target.closest(".jf__consent")?.classList.remove("is-invalid"); });
+  const readB64 = (file) => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+  jForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = jForm.elements, msg = $("#jobMsg");
+    const v = (n) => f[n].value.trim();
+    const data = {
+      name: v("name"), phone: v("phone"), email: v("email"), city: v("city"),
+      position: f.position.value, positionOther: v("positionOther"), workType: f.workType.value,
+      experience: f.experience.value, education: f.education.value, start: f.start.value,
+      lastJob: v("lastJob"), skills: v("skills"), portfolio: v("portfolio"), cover: v("cover"),
+      consent: f.consent.checked, lang, hp: f.hp.value
+    };
+    $$(".is-invalid", jForm).forEach((el) => el.classList.remove("is-invalid"));
+    const bad = ["name", "phone", "email", "position"].filter((n) => !data[n]);
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) bad.push("email");
+    if (bad.length || !data.consent) {
+      bad.forEach((n) => f[n].classList.add("is-invalid"));
+      if (!data.consent) f.consent.closest(".jf__consent").classList.add("is-invalid");
+      msg.textContent = t("job.required"); msg.hidden = false;
+      (f[bad[0]] || f.consent).focus();
+      return;
+    }
+    const btn = jForm.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = t("form.sending");
+    try {
+      const file = jFile.files[0];
+      if (file) data.cv = { name: file.name, type: jobFileType(file), data: await readB64(file) };
+      const r = await fetch("/api/public?a=job", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        jForm.reset(); setFileLabel(); $("#jobOtherWrap").hidden = true;
+        msg.textContent = t("job.ok");
+      } else {
+        msg.innerHTML = j.reason === "size" ? esc(t("job.fileBig")) : j.reason === "file" ? esc(t("job.fileType")) : `${esc(t("form.error"))} <a data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">WhatsApp</a>`;
+      }
+    } catch {
+      msg.innerHTML = `${esc(t("form.error"))} <a data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">WhatsApp</a>`;
+    }
+    btn.disabled = false; btn.textContent = t("job.submit");
+    msg.hidden = false;
+  });
+  if (location.hash === "#is-basvurusu" || location.hash === "#kariyer-formu") setTimeout(() => openLayer("job"), 0);
 
   // ================= İLETİŞİM BİLGİLERİ / HARİTA =================
   const waLink = () => "https://wa.me/" + String(SETTINGS.whatsapp || "").replace(/\D/g, "");

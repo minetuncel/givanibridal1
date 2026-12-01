@@ -261,3 +261,17 @@ symbol .f { fill: none; stroke: rgba(0,0,0,.08); stroke-width: .8; }
 .card .brand-logo { align-self: center; margin-bottom: 8px; }
 .brand-logo--sm { height: 46px; }
 @media (max-width: 900px) { .brand-logo--sm { height: 38px; } }
+
+/* İş başvuruları */
+.jobs__note { margin: -8px 0 16px; font-size: 14px; }
+.job__facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+.job__facts span { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
+.job__row { font-size: 15px; margin-top: 4px; color: var(--text); }
+.job__row b { font-weight: 600; }
+.job__files { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.job__cv { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; max-width: 100%; transition: border-color .2s, background .2s; }
+.job__cv:hover { border-color: var(--ink); background: var(--soft); }
+.job__cv svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.job__cv span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.job__cv em { font-style: normal; color: var(--muted); font-size: 13px; }
+.job__link { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }

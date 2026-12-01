@@ -1340,3 +1340,65 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 @media (max-width: 1280px) { .logo__img { height: 52px; } }
 @media (max-width: 760px) { .logo__img { height: 42px; } }
 @media (max-width: 380px) { .logo__img { height: 34px; } }
+
+/* ---------- Kariyer bölümü ---------- */
+.careers { width: calc(100% - 2 * var(--pad)); max-width: 1480px; margin: 0 auto clamp(48px, 7vw, 104px); }
+.careers__card {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  padding: clamp(28px, 4vw, 52px) clamp(24px, 5vw, 64px);
+  border-radius: 22px;
+  background: linear-gradient(120deg, #2a2c2e 0%, #3a3c3f 55%, #4a4c50 100%);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 48px rgba(0,0,0,.12);
+}
+/* logodaki çift çerçeveye gönderme: ince, silik iki çizgi */
+.careers__card::before, .careers__card::after {
+  content: ""; position: absolute; inset: 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; pointer-events: none;
+}
+.careers__card::after { inset: 20px 8px 8px 20px; border-color: rgba(255,255,255,.07); }
+.careers__text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; }
+.careers__kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.careers__text h2 { font-size: clamp(26px, 3.2vw, 40px); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; color: #fff; }
+.careers__text p { font-size: 17px; color: rgba(255,255,255,.75); }
+.careers__btn { position: relative; z-index: 1; flex: none; background: #fff !important; color: var(--ink) !important; border-color: #fff !important; }
+.careers__btn:hover { background: #f0f0f0 !important; }
+@media (max-width: 760px) {
+  .careers { width: calc(100% - 28px); margin-bottom: 40px; }
+  .careers__card { flex-direction: column; align-items: flex-start; border-radius: 16px; padding: 30px 24px; }
+  .careers__btn { width: 100%; justify-content: center; }
+}
+
+/* ---------- İş başvuru formu ---------- */
+.jf { width: min(760px, calc(100% - 24px)); }
+.jf__form { display: flex; flex-direction: column; gap: 22px; }
+.jf__sec { border: 0; padding: 0; margin: 0; min-width: 0; }
+.jf__sec legend { display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 14px; font-size: 17px; font-weight: 500; color: var(--ink); }
+.jf__num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; }
+.jf__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.jf__grid .span2 { grid-column: 1 / -1; }
+.jf__field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #555; min-width: 0; }
+.jf__field input:not([type=file]), .jf__field select, .jf__field textarea {
+  width: 100%; min-height: 48px; padding: 11px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  font: inherit; font-size: 16px; color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+}
+.jf__field textarea { min-height: 110px; resize: vertical; }
+.jf__field select { appearance: none; -webkit-appearance: none; padding-inline-end: 36px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
+[dir="rtl"] .jf__field select { background-position: left 12px center; }
+.jf__field input:focus, .jf__field select:focus, .jf__field textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+.jf .is-invalid { border-color: #b3261e !important; box-shadow: 0 0 0 3px rgba(179,38,30,.08) !important; }
+.jf__file { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px dashed #c8c8c8; border-radius: 12px; background: var(--tint); cursor: pointer; transition: border-color .2s; }
+.jf__file:hover { border-color: var(--ink); }
+.jf__file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.jf__fileBtn { flex: none; padding: 9px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; }
+.jf__fileName { font-size: 14px; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf__fileName.has-file { color: var(--ink); }
+.jf__consent { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--tint); font-size: 14px; line-height: 1.5; color: #444; cursor: pointer; border: 1px solid transparent; }
+.jf__consent input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); }
+@media (max-width: 640px) { .jf__grid { grid-template-columns: 1fr; } .jf .modal__body { padding: 20px 18px 24px; } }
+
+.jf .is-req > span:first-of-type::after { content: " *"; color: #b3261e; }
+@media (max-width: 760px) { .jf { width: 100%; } }

@@ -91,7 +91,7 @@ async function stats(n) {
   const now = Date.now();
   cmds.push(["PFCOUNT", ...ds.map((d) => "gv:uv:" + d)], ["PFCOUNT", "gv:uv:all"],
     ["ZREMRANGEBYSCORE", "gv:live", 0, now - 5 * 60 * 1000], ["ZCARD", "gv:live"],
-    ["HVALS", "gv:bookings"], ["HVALS", "gv:messages"]);
+    ["HVALS", "gv:bookings"], ["HVALS", "gv:messages"], ["HVALS", "gv:jobs"]);
   const r = await db.pipe(cmds);
 
   const add = (acc, obj) => { for (const [k, v] of Object.entries(obj)) acc[k] = (acc[k] || 0) + Number(v); };
@@ -126,7 +126,8 @@ async function stats(n) {
     events, devices, langs, refs, products,
     searches: Object.entries(searches).sort((a, b) => b[1] - a[1]).slice(0, 15),
     newBookings: bookings.filter((b) => b.status === "new").length,
-    unread: messages.filter((m) => !m.read).length
+    unread: messages.filter((m) => !m.read).length,
+    newJobs: parseAll(r[base + 6]).filter((j) => j.status === "new").length
   };
 }
 
@@ -183,6 +184,26 @@ module.exports = async (req, res) => {
     };
     if (a === "bookings") return U.send(res, 200, { ok: true, items: await listHash("gv:bookings") });
     if (a === "messages") return U.send(res, 200, { ok: true, items: await listHash("gv:messages") });
+    if (a === "jobs") return U.send(res, 200, { ok: true, items: await listHash("gv:jobs") });
+    // Özgeçmiş dosyası (yalnızca giriş yapmış yönetici)
+    if (a === "cv") {
+      const id = U.str(q.id, 40);
+      const v = await db.getJSON("gv:cv:" + id, null);
+      if (!v) return U.send(res, 404, { ok: false });
+      return U.send(res, 200, { ok: true, m: v.m, d: v.d });
+    }
+    if (a === "job" && req.method === "POST") {
+      const b = await U.body(req);
+      const id = U.str(b.id, 40);
+      const cur = await db.cmd("HGET", "gv:jobs", id);
+      if (!cur) return U.send(res, 404, { ok: false });
+      if (b.delete) { await db.pipe([["HDEL", "gv:jobs", id], ["DEL", "gv:cv:" + id]]); return U.send(res, 200, { ok: true }); }
+      const item = JSON.parse(cur);
+      if (["new", "review", "interview", "rejected", "hired"].includes(b.status)) item.status = b.status;
+      if (typeof b.note === "string") item.note = U.text(b.note, 500);
+      await db.cmd("HSET", "gv:jobs", id, JSON.stringify(item));
+      return U.send(res, 200, { ok: true, item });
+    }
 
     if ((a === "booking" || a === "message") && req.method === "POST") {
       const b = await U.body(req);

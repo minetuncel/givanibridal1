@@ -3,11 +3,25 @@ const db = require("./_lib/redis");
 const U = require("./_lib/util");
 
 const TTL = 400 * 86400; // istatistikler ~13 ay saklanır
+// İş başvurusu formundaki seçenekler (sitedeki form ile aynı değerler)
+const JOB = {
+  positions: ["tailor", "pattern", "embroidery", "sales", "fitting", "social", "intern", "other"],
+  workTypes: ["full", "part", "intern"],
+  experience: ["0", "1", "2", "3", "4"],
+  education: ["1", "2", "3", "4", "5", "6"],
+  start: ["now", "2w", "1m", "later"],
+  fileTypes: {
+    "application/pdf": "pdf", "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "image/jpeg": "jpg", "image/png": "png"
+  },
+  maxFile: 3 * 1024 * 1024
+};
 const EVENTS = new Set([
   "whatsapp_click", "phone_click", "instagram_click", "pinterest_click", "email_click", "map_click", "directions_click",
   "fav_add", "cart_add", "product_click", "search", "gallery_open", "gallery_photo", "size_guide_open",
   "shipping_open", "lang_change", "intro_enter", "booking_submit", "contact_submit", "reviews_more",
-  "brides_open", "brides_photo",
+  "brides_open", "brides_photo", "job_open", "job_submit", "view_careers",
   "view_collection", "view_new_season", "view_atelier", "view_brides", "view_show", "view_booking", "view_reviews", "view_contact"
 ]);
 
@@ -102,6 +116,48 @@ module.exports = async (req, res) => {
         ["HSET", "gv:messages", item.id, JSON.stringify(item)],
         ["HINCRBY", "gv:ev:" + d, "contact_submit", 1], ["EXPIRE", "gv:ev:" + d, TTL]
       ]);
+      return U.send(res, 200, { ok: true });
+    }
+
+    // ---------- İş başvurusu ----------
+    if (a === "job") {
+      if (b.hp) return U.send(res, 200, { ok: true });
+      if (!(await U.rateLimit("gv:rl:j:" + U.ip(req), 4, 3600))) return U.send(res, 429, { ok: false, reason: "rate" });
+      const pick = (v, list) => (list.includes(v) ? v : "");
+      const item = {
+        id: Date.now().toString(36) + U.uid(3),
+        name: U.str(b.name, 80),
+        phone: U.str(b.phone, 30),
+        email: U.str(b.email, 120),
+        city: U.str(b.city, 80),
+        position: pick(b.position, JOB.positions),
+        positionOther: U.str(b.positionOther, 80),
+        workType: pick(b.workType, JOB.workTypes),
+        experience: pick(b.experience, JOB.experience),
+        education: pick(b.education, JOB.education),
+        start: pick(b.start, JOB.start),
+        lastJob: U.text(b.lastJob, 600),
+        skills: U.text(b.skills, 600),
+        cover: U.text(b.cover, 2000),
+        portfolio: U.str(b.portfolio, 200),
+        lang: U.str(b.lang, 5),
+        status: "new",
+        cv: null,
+        createdAt: new Date().toISOString()
+      };
+      if (!item.name || !item.phone || !item.email || !item.position || b.consent !== true) return U.send(res, 400, { ok: false, reason: "fields" });
+      const cmds = [];
+      if (b.cv && b.cv.data) {
+        const type = JOB.fileTypes[b.cv.type];
+        const data = String(b.cv.data);
+        if (!type || !/^[A-Za-z0-9+/=]+$/.test(data)) return U.send(res, 400, { ok: false, reason: "file" });
+        if (data.length > Math.ceil(JOB.maxFile / 3) * 4 + 8) return U.send(res, 413, { ok: false, reason: "size" });
+        const fname = (U.str(b.cv.name, 100).replace(/[\\/:*?"<>|\r\n]+/g, "_") || "ozgecmis") ;
+        item.cv = { name: fname, type: b.cv.type, size: Math.floor(data.length * 3 / 4) };
+        cmds.push(["SET", "gv:cv:" + item.id, JSON.stringify({ m: b.cv.type, d: data })]);
+      }
+      cmds.push(["HSET", "gv:jobs", item.id, JSON.stringify(item)], ["HINCRBY", "gv:ev:" + d, "job_submit", 1], ["EXPIRE", "gv:ev:" + d, TTL]);
+      await db.pipe(cmds);
       return U.send(res, 200, { ok: true });
     }
 
