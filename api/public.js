@@ -136,6 +136,7 @@ module.exports = async (req, res) => {
         experience: pick(b.experience, JOB.experience),
         education: pick(b.education, JOB.education),
         start: pick(b.start, JOB.start),
+        salary: U.str(b.salary, 60),
         lastJob: U.text(b.lastJob, 600),
         skills: U.text(b.skills, 600),
         cover: U.text(b.cover, 2000),

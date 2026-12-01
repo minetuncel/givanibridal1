@@ -444,7 +444,7 @@
     const data = {
       name: v("name"), phone: v("phone"), email: v("email"), city: v("city"),
       position: f.position.value, positionOther: v("positionOther"), workType: f.workType.value,
-      experience: f.experience.value, education: f.education.value, start: f.start.value,
+      experience: f.experience.value, education: f.education.value, start: f.start.value, salary: v("salary"),
       lastJob: v("lastJob"), skills: v("skills"), portfolio: v("portfolio"), cover: v("cover"),
       consent: f.consent.checked, lang, hp: f.hp.value
     };

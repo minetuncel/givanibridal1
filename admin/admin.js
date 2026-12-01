@@ -339,7 +339,7 @@
       const pos = j.position === "other" && j.positionOther ? j.positionOther : (JOB_L.position[j.position] || j.position);
       const facts = [
         j.workType && JOB_L.workType[j.workType], j.experience && "Deneyim: " + JOB_L.experience[j.experience],
-        j.education && JOB_L.education[j.education], j.start && JOB_L.start[j.start], j.city
+        j.education && JOB_L.education[j.education], j.start && JOB_L.start[j.start], j.salary && "Ücret beklentisi: " + j.salary, j.city
       ].filter(Boolean);
       const pl = linkOf(j.portfolio);
       return `
