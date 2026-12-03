@@ -1645,3 +1645,74 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 .kvkk-text p { font-size: 15px; line-height: 1.7; color: #3a3a3c; margin: 0 0 10px; }
 @media (max-width: 760px) { .kvkk-layer { padding: 0; align-items: end; } .kvkk-layer .kvkk-modal { max-height: 92vh; border-radius: 20px 20px 0 0; } }
 @media (max-width: 1080px) { .booking__form .kvkk-check { order: 0; } .booking__form .btn { order: 11; } }
+
+/* ================= LÜKS GÖRÜNÜM: inci grisi zemin, ince gümüş detaylar ================= */
+:root {
+  --bg: #efeff0;          /* sayfa zemini: soğuk inci grisi (bej değil) */
+  --surface: #f8f8f8;     /* kart ve kutular */
+  --tint: #e7e7e9;
+  --studio: #e6e6e8;
+  --line: #d9d9dc;
+  --silver: linear-gradient(90deg, rgba(150,150,156,0) 0%, #b9b9be 50%, rgba(150,150,156,0) 100%);
+}
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+    radial-gradient(1000px 700px at 110% 30%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* Çok ince kumaş dokusu */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.52 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Başlıklar: altında ince gümüş çizgi */
+.title { position: relative; letter-spacing: -.02em; }
+.title::after { content: ""; display: block; width: 56px; height: 1px; margin-top: 18px; background: linear-gradient(90deg, #9d9da3, rgba(157,157,163,0)); }
+[dir="rtl"] .title::after { background: linear-gradient(270deg, #9d9da3, rgba(157,157,163,0)); }
+
+/* Üst menü: zeminle uyumlu buzlu cam */
+@media (min-width: 1081px) { .header { background: rgba(239,239,240,.78); border-bottom-color: rgba(0,0,0,.07); } }
+.header { background: rgba(239,239,240,.86); }
+
+/* Bölüm arka planları zeminle birleşsin */
+.section--tint { background: linear-gradient(180deg, var(--bg) 0, var(--tint) 120px, var(--tint) calc(100% - 120px), var(--bg) 100%); }
+
+/* Kartlar ve kutular: saf beyaz yerine yumuşak yüzey, ince ışık kenarı */
+.card, .cat, .footer__col, .contact__info dl > div, .brides-slide, .careers__card, .map, .split, .show,
+.booking__form input, .booking__form select, .contact__form input, .contact__form textarea, .types label, .type {
+  border-color: var(--line);
+}
+.footer__col, .contact__info dl > div {
+  background: linear-gradient(180deg, #fbfbfb, #f3f3f4) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(0,0,0,.04), 0 14px 34px -14px rgba(0,0,0,.12) !important;
+}
+.brides-slide { background: linear-gradient(180deg, #fcfcfc, #f1f1f2); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 0 rgba(255,255,255,.9) inset, 0 20px 44px -18px rgba(0,0,0,.2); }
+.booking__form input, .booking__form select, .contact__form input, .contact__form textarea, .jf__field input:not([type=file]), .jf__field select, .jf__field textarea {
+  background-color: #f9f9f9 !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset;
+}
+.booking__form input:focus, .booking__form select:focus, .contact__form input:focus, .contact__form textarea:focus { background-color: #fff !important; }
+
+/* Butonlar: derin siyah, ince parlaklık */
+.btn:not(.btn--outline):not(.careers__btn):not(.contact__wa) {
+  background: linear-gradient(180deg, #2a2a2c 0%, #111 100%);
+  border-color: #111;
+  box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 8px 20px -8px rgba(0,0,0,.45);
+  letter-spacing: .02em;
+}
+.btn:not(.btn--outline):not(.careers__btn):not(.contact__wa):hover { background: linear-gradient(180deg, #3a3a3d 0%, #161616 100%); }
+.btn--outline { background: rgba(255,255,255,.5); border-color: #bdbdc2; backdrop-filter: blur(4px); }
+
+/* Pencereler ve paneller */
+.modal, .panel, .kvkk-layer .kvkk-modal, .drawer { background: #f8f8f9; }
+.modal__head { border-bottom-color: var(--line); }
+
+/* Hizmet kutuları: gümüş üst çizgi */
+.services .svc { border-top: 1px solid transparent; border-image: linear-gradient(90deg, #1d1d1f, #b9b9be) 1; }
+
+/* Alt bilgi zemini */
+.footer { background: linear-gradient(180deg, var(--bg) 0, #e4e4e6 160px) !important; }
