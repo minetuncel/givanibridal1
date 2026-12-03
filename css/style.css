@@ -1555,3 +1555,48 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 
 /* Fotoğraf şeritlerinde nokta göstergesi yok; şerit kendi kendine ilerler */
 .brides-dots { display: none !important; }
+
+/* ---------- Givani Gelinleri ve Defile: aynı çerçeve, sayfaya karışan görünüm ---------- */
+#defile.brides-sec { padding-top: clamp(56px, 8vw, 112px); }
+/* Şeridin iki kenarı sayfanın beyazına yumuşakça erir */
+.brides-rail {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 max(var(--pad), calc((100% - 1480px) / 2)), #000 calc(100% - max(var(--pad), calc((100% - 1480px) / 2))), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 max(var(--pad), calc((100% - 1480px) / 2)), #000 calc(100% - max(var(--pad), calc((100% - 1480px) / 2))), transparent 100%);
+  padding-top: 10px; padding-bottom: 28px;
+}
+/* Paspartu çerçeve: ince beyaz pay, yumuşak gölge, dikey 4:5 */
+.brides-slide {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  padding: 8px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff, #f7f7f8);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 6px rgba(0,0,0,.04), 0 18px 40px -16px rgba(0,0,0,.18);
+  transition: transform .8s var(--ease), box-shadow .8s var(--ease);
+}
+.brides-slide img {
+  border-radius: 13px;
+  object-position: 50% 28%;
+  /* Farklı ışıktaki fotoğrafları tek tona yaklaştırır: hafif yumuşatılmış renk ve kontrast */
+  filter: saturate(.82) contrast(.96) brightness(.99);
+}
+/* Fotoğrafın altına doğru hafif, doğal bir gölgelenme */
+.brides-slide::after {
+  content: ""; position: absolute; inset: 8px; border-radius: 13px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 60%, rgba(20,20,22,.10) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.brides-slide:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 4px 10px rgba(0,0,0,.05), 0 26px 50px -18px rgba(0,0,0,.22); }
+.brides-slide:hover img { transform: scale(1.025); }
+.brides-slide.is-placeholder { padding: 8px; }
+.brides-slide.is-placeholder::after { display: none; }
+@media (max-width: 760px) {
+  .brides-slide { padding: 6px; border-radius: 16px; }
+  .brides-slide img, .brides-slide::after { border-radius: 11px; }
+  .brides-slide::after { inset: 6px; }
+  .brides-rail { -webkit-mask-image: none; mask-image: none; }
+}
+/* Çerçeve içinde fotoğraf taşmasın: üzerine gelince yalnızca çerçeve hafifçe yükselir */
+.brides-slide:hover img { transform: none !important; }
+.brides-slide img { clip-path: inset(0 round 13px); }
+@media (max-width: 760px) { .brides-slide img { clip-path: inset(0 round 11px); } }
