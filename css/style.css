@@ -1426,3 +1426,7 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 .nav a.is-active { color: #1d1d1f; background: none; border: 0; box-shadow: none; }
 .nav a.is-active::after { width: 18px; }
 @media (max-width: 1280px) { .nav a { padding: 6px 2px; font-size: 12px; } }
+
+/* Randevuda seçilen model */
+.book-model { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-size: 15px; }
+.book-model b { font-weight: 600; }

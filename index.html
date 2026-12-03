@@ -101,7 +101,6 @@
       <button class="icon-btn" aria-label="Ara" data-i18n-aria="ui.search" data-open="search"><svg><use href="#i-search"/></svg></button>
       <a class="icon-btn" data-wa data-track="whatsapp_click" href="https://wa.me/905309518934" target="_blank" rel="noopener" aria-label="WhatsApp" data-i18n-aria="ui.whatsapp"><svg><use href="#i-whatsapp"/></svg></a>
       <button class="icon-btn badge-wrap hide-sm" aria-label="Favoriler" data-i18n-aria="favorites" data-open="fav"><svg><use href="#i-heart"/></svg><span class="badge" data-count="fav">0</span></button>
-      <button class="icon-btn badge-wrap" aria-label="Sepet" data-i18n-aria="cart" data-open="cart"><svg><use href="#i-bag"/></svg><span class="badge" data-count="cart">0</span></button>
     </div>
   </div>
 </header>
@@ -146,16 +145,6 @@
   <div class="panel__body"><ul class="list" id="favList"></ul></div>
 </aside>
 
-<aside class="panel" id="panel-cart" role="dialog" aria-modal="true" aria-label="Sepet" data-i18n-aria="cart" hidden>
-  <div class="panel__head"><h3><span data-i18n="cart">Sepet</span> <span class="muted" data-count="cart">0</span></h3><button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button></div>
-  <div class="panel__body"><ul class="list" id="cartList"></ul></div>
-  <div class="panel__foot" id="cartFoot">
-    <div class="ship-line" id="shipLine"></div>
-    <div class="total"><span data-i18n="cart.total">Toplam</span><strong id="cartTotal">₺ —</strong></div>
-    <button class="btn btn--block" id="checkout" data-i18n="cart.checkout">Siparişi Tamamla</button>
-    <p class="form__msg" id="checkoutMsg" data-i18n="cart.soon" hidden>Ödeme sistemi yakında aktif olacak.</p>
-  </div>
-</aside>
 
 <!-- Beden rehberi -->
 <div class="modal" id="panel-size" role="dialog" aria-modal="true" aria-labelledby="sizeTitle" hidden>
@@ -207,35 +196,6 @@
       <span data-i18n="size.custom"></span>
       <a href="#randevu" class="btn btn--outline" data-book="prova" data-close data-i18n="split.cta">Randevu Al</a>
     </div>
-  </div>
-</div>
-
-<!-- Kargo / teslimat adresi -->
-<div class="modal modal--narrow" id="panel-ship" role="dialog" aria-modal="true" aria-labelledby="shipTitle" hidden>
-  <div class="modal__head">
-    <h3 id="shipTitle" data-i18n="ship.title">Teslimat Adresi</h3>
-    <button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
-  </div>
-  <div class="modal__body">
-    <div class="addr-card" id="addrCard" hidden>
-      <address id="addrView"></address>
-      <div class="row__actions">
-        <button class="link" id="addrEdit" data-i18n="ship.edit">Düzenle</button>
-        <button class="link link--muted" id="addrDelete" data-i18n="ship.delete">Sil</button>
-      </div>
-    </div>
-    <form class="form ship-form" id="shipForm" novalidate>
-      <input name="name" autocomplete="name" placeholder="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
-      <input name="phone" type="tel" autocomplete="tel" placeholder="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone" required>
-      <input name="email" type="email" autocomplete="email" class="span2" placeholder="E-posta" data-i18n-placeholder="form.email" data-i18n-aria="form.email">
-      <input name="country" autocomplete="country-name" placeholder="Ülke" data-i18n-placeholder="form.country" data-i18n-aria="form.country" value="Türkiye" required>
-      <input name="city" autocomplete="address-level1" placeholder="İl" data-i18n-placeholder="form.city" data-i18n-aria="form.city" required>
-      <input name="district" autocomplete="address-level2" placeholder="İlçe" data-i18n-placeholder="form.district" data-i18n-aria="form.district" required>
-      <input name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="Posta kodu" data-i18n-placeholder="form.zip" data-i18n-aria="form.zip">
-      <textarea name="address" rows="3" autocomplete="street-address" class="span2" placeholder="Açık adres" data-i18n-placeholder="form.address" data-i18n-aria="form.address" required></textarea>
-      <button type="submit" class="btn btn--block span2" data-i18n="form.save">Adresi Kaydet</button>
-      <p class="form__msg span2" id="shipMsg" role="status" hidden></p>
-    </form>
   </div>
 </div>
 
@@ -454,6 +414,7 @@
           <span class="type__box"><strong data-i18n="type.prova">Özel Dikim Prova</strong><span data-i18n="type.provaDesc">Size özel dikilen gelinliğin provası</span></span>
         </label>
       </div>
+      <p class="book-model" id="bookModel" hidden></p>
       <form class="booking__form" id="bookingForm">
         <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="text" placeholder="Ad Soyad" aria-label="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
@@ -528,7 +489,6 @@
     <div class="footer__col">
       <h4 data-i18n="footer.help">Yardım</h4>
       <a href="#beden-rehberi" data-open="size" data-i18n="footer.size">Beden Rehberi</a>
-      <a href="#kargo" data-open="ship" data-i18n="footer.shipping">Kargo</a>
       <a href="#is-basvurusu" data-open="job" data-i18n="job.footer">İş Başvurusu</a>
     </div>
     <div class="footer__col">

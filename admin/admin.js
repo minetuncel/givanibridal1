@@ -118,7 +118,7 @@
   const LABELS = {
     whatsapp_click: "WhatsApp", phone_click: "Telefon", instagram_click: "Instagram", pinterest_click: "Pinterest", email_click: "E-posta",
     map_click: "Harita", directions_click: "Yol tarifi",
-    fav_add: "Favoriye ekleme", cart_add: "Sepete ekleme", product_click: "Model tıklama", search: "Arama",
+    fav_add: "Favoriye ekleme", book_click: "Modelden randevu", cart_add: "Sepete ekleme (eski)", product_click: "Model tıklama", search: "Arama",
     gallery_open: "Defile galerisi açılışı", gallery_photo: "Defile fotoğraf görüntüleme", size_guide_open: "Beden rehberi",
     shipping_open: "Kargo adresi penceresi", lang_change: "Dil değiştirme", intro_enter: "Giriş ekranından siteye giriş",
     booking_submit: "Randevu talebi", contact_submit: "İletişim mesajı", reviews_more: "Google yorumlarına gitme",
@@ -127,7 +127,7 @@
     view_reviews: "Yorumlar", view_booking: "Randevu", view_contact: "Bize Ulaşın"
   };
   const CLICK = ["whatsapp_click", "phone_click", "instagram_click", "pinterest_click", "email_click", "map_click", "directions_click"];
-  const INTER = ["product_click", "fav_add", "cart_add", "search", "gallery_open", "gallery_photo", "brides_open", "brides_photo", "size_guide_open", "shipping_open", "booking_submit", "contact_submit", "reviews_more", "lang_change", "intro_enter"];
+  const INTER = ["product_click", "fav_add", "book_click", "search", "gallery_open", "gallery_photo", "brides_open", "brides_photo", "size_guide_open", "shipping_open", "booking_submit", "contact_submit", "reviews_more", "lang_change", "intro_enter"];
   const SECT = ["view_collection", "view_new_season", "view_atelier", "view_brides", "view_show", "view_reviews", "view_booking", "view_contact"];
   const DEV = { mobile: "Telefon", tablet: "Tablet", desktop: "Bilgisayar" };
   const LANG = { tr: "Türkçe", en: "English", ar: "العربية", fr: "Français", de: "Deutsch", ru: "Русский" };
@@ -208,9 +208,9 @@
     const prods = (content?.products || []);
     const rows = Object.entries(r.products).map(([id, ev]) => {
       const p = prods.find((x) => x.id === id);
-      return { id, p, click: ev.product_click || 0, fav: ev.fav_add || 0, cart: ev.cart_add || 0 };
+      return { id, p, click: ev.product_click || 0, fav: ev.fav_add || 0, cart: (ev.book_click || 0) + (ev.cart_add || 0) };
     }).map((x) => ({ ...x, total: x.click + x.fav + x.cart })).sort((a, b) => b.total - a.total).slice(0, 10);
-    $("#topProducts").innerHTML = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Model</th><th>Kategori</th><th class="num">Tıklama</th><th class="num">Favori</th><th class="num">Sepet</th></tr></thead><tbody>
+    $("#topProducts").innerHTML = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Model</th><th>Kategori</th><th class="num">Tıklama</th><th class="num">Favori</th><th class="num">Randevu</th></tr></thead><tbody>
       ${rows.map((x) => `<tr><td>${esc(x.p ? (x.p.name || "İsimsiz model") : "Silinmiş model")}</td><td>${esc(x.p ? CATS[x.p.cat] : "")}</td><td class="num">${fmt(x.click)}</td><td class="num">${fmt(x.fav)}</td><td class="num">${fmt(x.cart)}</td></tr>`).join("")}
       </tbody></table></div>` : `<p class="empty">Bu dönemde veri yok.</p>`;
     $("#searches").innerHTML = bars(r.searches);
@@ -251,6 +251,7 @@
       return `<div class="item${b.status === "new" ? " is-new" : ""}">
         <div class="item__main">
           <div class="item__title">${esc(b.name)} <span class="tag${b.type === "prova" ? " tag--dark" : ""}">${TYPES[b.type]}</span>${b.date === today ? '<span class="tag">Bugün</span>' : ""}</div>
+          ${b.model ? `<div class="item__meta"><span>Model: <b>${esc(b.model)}</b></span></div>` : ""}
           <div class="when">${esc(dLong(b.date, b.time))}</div>
           <div class="item__meta"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a><span>Talep: ${esc(ago(b.createdAt))}</span>${b.lang && b.lang !== "tr" ? `<span>Dil: ${esc(LANG[b.lang] || b.lang)}</span>` : ""}</div>
         </div>

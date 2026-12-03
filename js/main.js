@@ -71,8 +71,9 @@
     String(s).toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 
   let favs = store.get("gv_fav", []).map(String);
-  let cart = store.get("gv_cart", []).map((i) => ({ id: String(i.id), qty: i.qty }));
-  const cleanSaved = () => { favs = favs.filter(byId); cart = cart.filter((i) => byId(i.id)); };
+  // Satış yapılmadığı için eski sepet ve adres kayıtları tarayıcıdan temizlenir
+  try { localStorage.removeItem("gv_cart"); localStorage.removeItem("gv_addr"); } catch {}
+  const cleanSaved = () => { favs = favs.filter(byId); };
   cleanSaved();
 
   const media = (p, cls = "", inner = "") =>
@@ -100,7 +101,7 @@
     <article class="card" data-id="${esc(p.id)}">
       ${media(p, "", `
         <button class="fav${favs.includes(p.id) ? " is-active" : ""}" data-fav="${esc(p.id)}" aria-label="${esc(t("action.addFav"))}" aria-pressed="${favs.includes(p.id)}"><svg><use href="#i-heart"/></svg></button>
-        <button class="card__add" data-add="${esc(p.id)}">${esc(t("action.addToCart"))}</button>`)}
+        <button class="card__add" data-bookmodel="${esc(p.id)}">${esc(t("action.book"))}</button>`)}
       <div class="card__info">
         <h3>${esc(prodName(p))}</h3>
       </div>
@@ -130,26 +131,12 @@
     if (on) ev("fav_add", { p: id });
     refresh();
   };
-  const addCart = (id, n = 1) => {
-    const item = cart.find((i) => i.id === id);
-    if (item) item.qty += n; else cart.push({ id, qty: n });
-    cart = cart.filter((i) => i.qty > 0);
-    store.set("gv_cart", cart);
-    refresh();
-  };
-  const removeCart = (id) => {
-    cart = cart.filter((i) => i.id !== id);
-    store.set("gv_cart", cart);
-    refresh();
-  };
-
   const rowHTML = (p, extra) => `
     <li class="row">
       ${media(p, "row__img")}
       <div class="row__info">
         <strong>${esc(prodName(p))}</strong>
         <span>${esc(catName(p.cat))}</span>
-        <span>${money(p.price)}</span>
         ${extra}
       </div>
     </li>`;
@@ -157,32 +144,15 @@
   const renderFav = () => {
     $("#favList").innerHTML = favs.length
       ? favs.map((id) => rowHTML(byId(id), `<div class="row__actions">
-            <button class="link" data-add="${esc(id)}">${esc(t("action.addToCart"))}</button>
+            <button class="link" data-bookmodel="${esc(id)}">${esc(t("action.book"))}</button>
             <button class="link link--muted" data-fav="${esc(id)}">${esc(t("action.remove"))}</button></div>`)).join("")
       : `<li class="empty">${esc(t("fav.empty"))}</li>`;
   };
 
-  const renderCart = () => {
-    $("#cartList").innerHTML = cart.length
-      ? cart.map(({ id, qty }) => rowHTML(byId(id), `<div class="row__actions">
-            <div class="qty">
-              <button data-dec="${esc(id)}" aria-label="${esc(t("action.dec"))}">−</button><span>${qty}</span><button data-inc="${esc(id)}" aria-label="${esc(t("action.inc"))}">+</button>
-            </div>
-            <button class="link link--muted" data-remove="${esc(id)}">${esc(t("action.remove"))}</button></div>`)).join("")
-      : `<li class="empty">${esc(t("cart.empty"))}</li>`;
-    const priced = cart.every(({ id }) => typeof byId(id).price === "number");
-    const total = cart.reduce((s, { id, qty }) => s + (byId(id).price || 0) * qty, 0);
-    $("#cartTotal").textContent = cart.length && priced ? money(total) : "₺ —";
-    $("#cartFoot").hidden = cart.length === 0;
-  };
-
   const refresh = () => {
-    const cartN = cart.reduce((s, i) => s + i.qty, 0);
     $$('[data-count="fav"]').forEach((b) => { b.textContent = favs.length; b.classList.toggle("is-visible", favs.length > 0); });
-    $$('[data-count="cart"]').forEach((b) => { b.textContent = cartN; b.classList.toggle("is-visible", cartN > 0); });
     renderGrid();
     renderFav();
-    renderCart();
     if (!$("#search").hidden) runSearch();
   };
 
@@ -194,10 +164,14 @@
     if (!el) return;
     const d = el.dataset;
     if (d.fav) toggleFav(d.fav);
-    else if (d.add) { addCart(d.add); say(t("toast.cartAdded")); ev("cart_add", { p: d.add }); }
-    else if (d.inc) addCart(d.inc, 1);
-    else if (d.dec) addCart(d.dec, -1);
-    else if (d.remove) removeCart(d.remove);
+    else if (d.bookmodel) {
+      // Model için randevu: randevu bölümüne gider, seçilen model randevuya eklenir
+      bookModel = d.bookmodel;
+      renderBookModel();
+      closeAll();
+      $("#randevu").scrollIntoView({ behavior: "smooth", block: "start" });
+      ev("book_click", { p: d.bookmodel });
+    }
     else if (d.open) { if (el.tagName === "A") e.preventDefault(); openLayer(d.open); }
     else if ("close" in d) closeAll();
     else if (d.setlang) setLang(d.setlang);
@@ -236,7 +210,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   };
 
-  const LAYER_EVENTS = { show: "gallery_open", brides: "brides_open", size: "size_guide_open", ship: "shipping_open", job: "job_open" };
+  const LAYER_EVENTS = { show: "gallery_open", brides: "brides_open", size: "size_guide_open", job: "job_open" };
   const openLayer = (name) => {
     const prev = document.activeElement;
     closeAll();
@@ -307,7 +281,6 @@
   input.addEventListener("input", runSearch);
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") $("#searchResults .result")?.click(); });
 
-  $("#checkout").addEventListener("click", () => { $("#checkoutMsg").hidden = false; });
 
   // ================= SUNUCUYA GÖNDERME =================
   const post = async (action, data) => {
@@ -357,6 +330,14 @@
 
   const form = $("#bookingForm");
   let booked = null;
+  // Koleksiyondan "Randevu Al" ile seçilen model
+  var bookModel = null;
+  function renderBookModel() {
+    const box = $("#bookModel"), p = bookModel && byId(bookModel);
+    box.hidden = !p;
+    if (p) box.innerHTML = `<span>${esc(t("book.model"))}: <b>${esc(prodName(p))}</b></span><button type="button" class="link link--muted" id="bookModelClear">${esc(t("action.remove"))}</button>`;
+  }
+  $("#bookModel").addEventListener("click", (e) => { if (e.target.id === "bookModelClear") { bookModel = null; renderBookModel(); } });
   const renderBooked = () => {
     if (!booked) return;
     const [y, mo, d] = booked.date.split("-").map(Number);
@@ -370,7 +351,8 @@
     const data = {
       type: $('input[name="bookType"]:checked').value,
       name: nameIn.value.trim(), phone: phoneIn.value.trim(),
-      date: dateIn.value, time: timeIn.value, lang, hp: form.hp.value
+      date: dateIn.value, time: timeIn.value, lang, hp: form.hp.value,
+      model: bookModel && byId(bookModel) ? prodName(byId(bookModel)) : ""
     };
     btn.disabled = true; btn.textContent = t("form.sending");
     const ok = await post("booking", data).catch(() => false);
@@ -554,65 +536,6 @@
   };
   $$(".unit__btn").forEach((b) => b.addEventListener("click", () => { unit = b.dataset.unit; renderSizes(); }));
   if (location.hash === "#beden-rehberi") setTimeout(() => openLayer("size"), 0);
-
-  // ================= KARGO / TESLİMAT ADRESİ =================
-  const shipForm = $("#shipForm");
-  const FIELDS = ["name", "phone", "email", "country", "city", "district", "zip", "address"];
-  let addr = store.get("gv_addr", null);
-  let editingAddr = false;
-
-  const addrLines = (a) => [
-    a.name,
-    a.address,
-    [a.district, a.city, a.zip].filter(Boolean).join(" / "),
-    a.country,
-    [a.phone, a.email].filter(Boolean).join(" · ")
-  ].filter(Boolean);
-
-  const renderAddr = () => {
-    const show = addr && !editingAddr;
-    $("#addrCard").hidden = !show;
-    shipForm.hidden = show;
-    if (show) $("#addrView").innerHTML = addrLines(addr).map(esc).join("<br>");
-    $("#shipLine").innerHTML = addr
-      ? `<span class="ship-line__label">${esc(t("ship.to"))}</span>
-         <span class="ship-line__text">${esc(addr.name)} — ${esc([addr.district, addr.city].filter(Boolean).join(", "))}</span>
-         <button class="link" data-open="ship">${esc(t("ship.edit"))}</button>`
-      : `<button class="link" data-open="ship">+ ${esc(t("ship.add"))}</button>`;
-  };
-
-  const fillForm = () => {
-    FIELDS.forEach((f) => { if (addr && addr[f] != null) shipForm.elements[f].value = addr[f]; });
-  };
-
-  shipForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const msg = $("#shipMsg");
-    const bad = [...shipForm.elements].filter((el) => el.required && !el.value.trim());
-    shipForm.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
-    if (bad.length) {
-      bad.forEach((el) => el.classList.add("is-invalid"));
-      bad[0].focus();
-      msg.textContent = t("ship.required");
-      msg.hidden = false;
-      return;
-    }
-    addr = Object.fromEntries(FIELDS.map((f) => [f, shipForm.elements[f].value.trim()]));
-    store.set("gv_addr", addr);
-    editingAddr = false;
-    msg.hidden = true;
-    renderAddr();
-    say(t("ship.saved"));
-  });
-  shipForm.addEventListener("input", (e) => e.target.classList.remove("is-invalid"));
-  $("#addrEdit").addEventListener("click", () => { editingAddr = true; fillForm(); renderAddr(); shipForm.elements.name.focus(); });
-  $("#addrDelete").addEventListener("click", () => {
-    addr = null; editingAddr = false;
-    try { localStorage.removeItem("gv_addr"); } catch {}
-    shipForm.reset();
-    renderAddr();
-  });
-  if (location.hash === "#kargo") setTimeout(() => openLayer("ship"), 0);
 
   // ================= DEFİLE =================
   const viewer = $("#viewer"), vTrack = $("#viewerTrack"), vDots = $("#viewerDots");
@@ -923,8 +846,8 @@
     renderQuick();
     fillTimes();
     renderBooked();
+    renderBookModel();
     renderSizes();
-    renderAddr();
     renderShowSection();
     renderBrides();
     renderHours();
