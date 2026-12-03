@@ -1716,3 +1716,15 @@ body::before {
 
 /* Alt bilgi zemini */
 .footer { background: linear-gradient(180deg, var(--bg) 0, #e4e4e6 160px) !important; }
+
+/* ---------- Fotoğraf eklenene kadar: gelinlik çizimleri silik siyah stüdyo zemininde ---------- */
+.shot {
+  background:
+    radial-gradient(70% 55% at 50% 38%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #4a4a4e 0%, #38383b 76%, #2c2c2f 76%, #252528 100%) !important;
+}
+.shot::before { background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent) !important; }
+.shot .gown { filter: drop-shadow(0 14px 24px rgba(0,0,0,.35)) drop-shadow(0 0 1px rgba(255,255,255,.35)); }
+/* Arama sonuçları ve favori listesindeki küçük görseller de aynı */
+.row__img.shot, .result .shot { border-radius: 8px; }
+.cat .shot, .card .shot { border-radius: 14px; }
