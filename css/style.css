@@ -1430,3 +1430,6 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 /* Randevuda seçilen model */
 .book-model { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-size: 15px; }
 .book-model b { font-weight: 600; }
+
+/* Dil seçimi yalnızca giriş ekranında; ana sayfa üst menüsünde ve telefon menüsünde gösterilmez */
+.header .lang, .drawer__langs { display: none !important; }
