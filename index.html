@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Questrial&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/blog.css">
 </head>
 <body>
 <script>document.documentElement.classList.add("js")</script>
@@ -111,6 +112,7 @@
   <button class="icon-btn drawer__close" aria-label="Kapat" data-i18n-aria="ui.close" id="menuClose"><svg><use href="#i-close"/></svg></button>
   <nav class="drawer__nav">
     <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
+    <a href="#blog" data-i18n="blog.title">Blog</a>
     <a href="#koleksiyon" data-i18n="nav.collection">Koleksiyon</a>
     <a href="#yeni-sezon" data-i18n="nav.newSeason">Yeni Sezon</a>
     <a href="#atolye" data-i18n="nav.atelier">Atölye</a>
@@ -224,6 +226,15 @@
     </div>
     <div class="modal__body"><div class="kvkk-text" id="kvkkText"></div></div>
   </div>
+</div>
+
+<!-- Blog yazısı -->
+<div class="modal post-modal" id="panel-post" role="dialog" aria-modal="true" aria-labelledby="postTitle" hidden>
+  <div class="modal__head">
+    <a class="post-modal__open" id="postLink" href="/blog" data-i18n="blog.page">Sayfada aç</a>
+    <button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal__body"><article class="bl-post" id="postBody"></article></div>
 </div>
 
 <!-- Hakkımızda -->
@@ -465,6 +476,20 @@
     </div>
   </section>
 
+  <!-- Blog -->
+  <section class="section blog-sec" id="blog" data-sec="view_blog">
+    <div class="wrap">
+      <div class="blog-sec__head">
+        <div>
+          <h2 class="title title--left" data-i18n="blog.title">Blog</h2>
+          <p class="blog-sec__sub" data-i18n="blog.sub">Gelinlik modelleri, moda ve hayalinizdeki gelinliğe giden yol üzerine.</p>
+        </div>
+        <a class="btn btn--outline" href="/blog" data-i18n="blog.all">Tüm yazılar</a>
+      </div>
+      <div class="bl-grid" id="blogGrid"></div>
+    </div>
+  </section>
+
   <!-- Kariyer -->
   <section class="careers" id="kariyer" data-sec="view_careers">
     <div class="careers__card">
@@ -500,6 +525,7 @@
       <h4 data-i18n="footer.help">Yardım</h4>
       <a href="#beden-rehberi" data-open="size" data-i18n="footer.size">Beden Rehberi</a>
       <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
+      <a href="/blog" data-i18n="blog.title">Blog</a>
       <a href="#is-basvurusu" data-open="job" data-i18n="job.footer">İş Başvurusu</a>
       <a href="#kvkk" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</a>
     </div>
@@ -533,6 +559,7 @@
 <script src="js/defile.js"></script>
 <script src="js/about.js"></script>
 <script src="js/texts.js"></script>
+<script src="js/blog.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

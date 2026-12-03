@@ -59,6 +59,7 @@
     <symbol id="a-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.6v.4"/></symbol>
     <symbol id="a-list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12"/><circle cx="4.5" cy="7" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="17" r=".9"/></symbol>
     <symbol id="a-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.4c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6.1z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+    <symbol id="a-pen" viewBox="0 0 24 24"><path d="M4 20h4L19.3 8.7a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
     <symbol id="a-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></symbol>
     <symbol id="a-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
     <symbol id="a-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
@@ -141,6 +142,7 @@
       <button data-page="show"><svg><use href="#a-image"/></svg>Defile Galerisi</button>
       <button data-page="reviews"><svg><use href="#a-star"/></svg>Yorumlar</button>
       <button data-page="about"><svg><use href="#a-info"/></svg>Hakkımızda</button>
+      <button data-page="blog"><svg><use href="#a-pen"/></svg>Blog</button>
       <button data-page="services"><svg><use href="#a-list"/></svg>Hizmetler</button>
       <button data-page="kvkk"><svg><use href="#a-shield"/></svg>KVKK Metni</button>
       <button data-page="settings"><svg><use href="#a-gear"/></svg>Site Ayarları</button>
@@ -273,6 +275,13 @@
       </form>
     </section>
 
+    <!-- BLOG -->
+    <section class="page" data-page="blog" hidden>
+      <header class="page__head"><h2>Blog</h2><button class="btn" id="addPost"><svg><use href="#a-plus"/></svg>Yeni Yazı</button></header>
+      <p class="muted">Yazılar ana sayfadaki Blog bölümünde (en yeni 3 yazı) ve arama motorlarının okuduğu <a href="/blog" target="_blank" rel="noopener">givanibridal.com/blog</a> sayfasında görünür. Ziyaretçinin dilinde yazı yoksa Türkçe yazılar gösterilir.</p>
+      <div class="list" id="postList"></div>
+    </section>
+
     <!-- HİZMETLER -->
     <section class="page" data-page="services" hidden>
       <header class="page__head"><h2>Hizmetler</h2><div class="seg" id="svcLang"><button data-l="tr" class="is-active">Türkçe</button><button data-l="en">English</button><button data-l="ar">العربية</button><button data-l="fr">Français</button><button data-l="de">Deutsch</button><button data-l="ru">Русский</button></div></header>
@@ -375,6 +384,34 @@
       <label class="check"><input type="checkbox" name="visible" checked> Sitede göster</label>
     </div>
     <footer class="dlg__foot"><button class="btn btn--ghost" value="cancel" formnovalidate>Vazgeç</button><button class="btn" value="save" id="productSave">Kaydet</button></footer>
+  </form>
+</dialog>
+
+<!-- Blog yazısı düzenleme -->
+<dialog class="dlg dlg--wide" id="postDlg">
+  <form method="dialog" class="form" id="postForm">
+    <header class="dlg__head"><h3 id="postDlgTitle">Yazı</h3><button class="icon-btn" value="cancel" formnovalidate aria-label="Kapat"><svg><use href="#i-close"/></svg></button></header>
+    <div class="dlg__body">
+      <label class="field"><span>Başlık</span><input name="title" maxlength="160" required></label>
+      <div class="row2">
+        <label class="field"><span>Adres <small>givanibridal.com/blog/…  (boşsa başlıktan oluşur)</small></span><input name="slug" maxlength="80" placeholder="ornek-yazi-adresi"></label>
+        <label class="field"><span>Tarih</span><input name="date" type="date" required></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Dil</span><select name="lang"><option value="tr">Türkçe</option><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ru">Русский</option></select></label>
+        <label class="check"><input type="checkbox" name="visible" checked> Sitede göster</label>
+      </div>
+      <label class="field"><span>Kısa özet <small>kartta ve Google sonuçlarında görünür</small></span><textarea name="excerpt" rows="3" maxlength="400"></textarea></label>
+      <div class="pimg">
+        <div class="pimg__box pimg__box--wide" id="postImgBox"></div>
+        <div class="pimg__actions">
+          <label class="btn btn--outline">Kapak fotoğrafı seç<input type="file" id="postImgInput" accept="image/*" hidden></label>
+          <button type="button" class="btn btn--ghost" id="postImgRemove">Fotoğrafı kaldır</button>
+        </div>
+      </div>
+      <label class="field"><span>Yazı <small>paragraf için boş satır, alt başlık için satır başına "## "</small></span><textarea name="body" rows="16" maxlength="30000" required></textarea></label>
+    </div>
+    <footer class="dlg__foot"><button class="btn btn--ghost" value="cancel" formnovalidate>Vazgeç</button><button class="btn" value="save" id="postSave">Kaydet</button></footer>
   </form>
 </dialog>
 

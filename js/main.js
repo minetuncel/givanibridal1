@@ -11,6 +11,7 @@
   let BRIDES = [];
   let ABOUT = window.GIVANI_ABOUT || {};
   let TEXTS = window.GIVANI_TEXTS || { kvkk: {}, svc: {} };
+  let BLOG = window.GIVANI_BLOG || [];
   let SETTINGS = {
     whatsapp: "905309518934",
     phone: "0530 951 89 34",
@@ -212,7 +213,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   };
 
-  const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open", about: "about_open" };
+  const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open", about: "about_open", post: "blog_open" };
   const openLayer = (name) => {
     const prev = document.activeElement;
     closeAll();
@@ -440,6 +441,44 @@
     $("#svcText").innerHTML = richText(it.text);
     openLayer("svc");
     ev("service_open");
+  });
+
+  // ================= BLOG =================
+  const blogDate = (d) => { try { return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(d + "T12:00:00")); } catch { return d; } };
+  const blogPosts = () => {
+    const vis = BLOG.filter((p) => p.visible !== false).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const mine = vis.filter((p) => (p.lang || "tr") === lang);
+    return mine.length ? mine : vis.filter((p) => (p.lang || "tr") === "tr");
+  };
+  const blogCover = (p) => p.image
+    ? `<img class="bl-card__img" src="${esc(p.image)}" alt="" loading="lazy">`
+    : `<div class="bl-card__img shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${esc(p.gown || "g-aline")}"/></svg></div>`;
+  function renderBlog() {
+    const list = blogPosts().slice(0, 3);
+    $("#blog").hidden = !list.length;
+    $("#blogGrid").innerHTML = list.map((p) => `
+      <a class="bl-card" href="/blog/${esc(p.slug)}" data-post="${esc(p.slug)}">
+        ${blogCover(p)}
+        <time datetime="${esc(p.date)}">${esc(blogDate(p.date))}</time>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.excerpt)}</p>
+        <span class="bl-card__more">${esc(t("blog.more"))}</span>
+      </a>`).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-post]"); if (!a) return;
+    const p = BLOG.find((x) => x.slug === a.dataset.post); if (!p) return;
+    e.preventDefault();
+    $("#postLink").href = "/blog/" + p.slug;
+    $("#postBody").innerHTML = `
+      <time class="bl__date" datetime="${esc(p.date)}">${esc(blogDate(p.date))}</time>
+      <h2 class="bl__h1" id="postTitle">${esc(p.title)}</h2>
+      ${p.excerpt ? `<p class="bl__lead">${esc(p.excerpt)}</p>` : ""}
+      ${p.image ? `<img class="bl-post__cover" src="${esc(p.image)}" alt="">` : ""}
+      <div class="bl-post__body">${richText(p.body).replace(/<h4>/g, "<h2>").replace(/<\/h4>/g, "</h2>")}</div>
+      <div class="bl-post__cta"><a class="btn" href="#randevu" data-close>${esc(t("action.book"))}</a></div>`;
+    openLayer("post");
+    $("#panel-post .modal__body").scrollTop = 0;
   });
 
   // ================= HAKKIMIZDA =================
@@ -902,6 +941,7 @@
     renderBookModel();
     renderAbout();
     renderServices();
+    renderBlog();
     renderSizes();
     renderShowSection();
     renderBrides();
@@ -946,6 +986,7 @@
       if (Array.isArray(c.brides)) BRIDES = c.brides.filter((im) => im && im.src);
       if (c.about && typeof c.about === "object") ABOUT = c.about;
       if (c.texts && typeof c.texts === "object") TEXTS = c.texts;
+      if (Array.isArray(c.blog)) BLOG = c.blog;
       cleanSaved();
       applyLang();
     })

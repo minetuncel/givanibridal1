@@ -1,0 +1,28 @@
+/* Blog sayfaları ve ana sayfadaki blog bölümü için ortak stil */
+.bl { padding: clamp(36px, 6vw, 80px) var(--pad, 20px) 90px; }
+.bl__wrap { max-width: 1180px; margin: 0 auto; }
+.bl-post { max-width: 760px; }
+.bl__back { display: inline-block; font-size: 14px; color: #6b6b6f; margin-bottom: 22px; }
+.bl__date, .bl-card time { display: block; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #8a8a8e; }
+.bl__h1 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); margin: 10px 0 16px; }
+.bl__lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; color: #3a3a3c; margin: 0 0 28px; max-width: 720px; }
+.bl-post__cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; margin: 8px 0 34px; }
+.bl-post__body h2 { font-size: clamp(21px, 2vw, 25px); font-weight: 500; color: var(--ink); margin: 34px 0 10px; letter-spacing: -.01em; }
+.bl-post__body p { font-size: 17.5px; line-height: 1.8; color: #3d3d40; margin: 0 0 14px; }
+.bl-post__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.bl-more { margin-top: 70px; }
+.bl-more h2 { font-size: 22px; font-weight: 500; margin: 0 0 18px; }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 2.4vw, 30px); }
+.bl-card { display: flex; flex-direction: column; gap: 10px; color: inherit; text-align: start; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.bl-card__img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; margin-bottom: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 16px 36px -18px rgba(0,0,0,.25); transition: transform .6s var(--ease, ease), box-shadow .6s; }
+.bl-card:hover .bl-card__img { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 24px 44px -18px rgba(0,0,0,.3); }
+.bl-card h2, .bl-card h3 { font-size: clamp(19px, 1.7vw, 22px); font-weight: 500; line-height: 1.3; color: var(--ink); margin: 0; letter-spacing: -.01em; }
+.bl-card p { font-size: 15.5px; line-height: 1.6; color: #55555a; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bl-card__more { font-size: 14px; color: var(--ink); margin-top: 2px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(0,0,0,.25); }
+/* Fotoğraf yokken kapak: silik siyah zemin ve logo */
+.bl-ph { display: grid !important; place-items: center; background: radial-gradient(70% 60% at 50% 40%, #4c4c50, #2a2a2d 80%) !important; }
+.bl-ph img { width: 34%; max-width: 160px; opacity: .85; }
+.bl-ph svg { width: 46%; height: 80%; }
+.ap-nav { display: flex; gap: 22px; font-size: 15px; }
+.ap-nav a { color: #424245; }
+@media (max-width: 600px) { .ap-nav { gap: 14px; font-size: 14px; } .ap-nav a:last-child { display: none; } }

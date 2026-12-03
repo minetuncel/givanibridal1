@@ -18,7 +18,8 @@ const jsonLd = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 
 module.exports = async (req, res) => {
   const q = U.query(req);
-  const lang = U.ABOUT_LANGS.includes(q.lang) ? q.lang : "tr";
+  const ql = (req.query && req.query.lang) || q.lang;
+  const lang = U.ABOUT_LANGS.includes(ql) ? ql : "tr";
   let c;
   try { c = await U.loadContent(); } catch { c = { settings: U.DEFAULT_SETTINGS, about: U.DEFAULT_ABOUT }; }
   const S = c.settings, A = (c.about && c.about[lang]) || U.DEFAULT_ABOUT[lang], L = UI[lang];

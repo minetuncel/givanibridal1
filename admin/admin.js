@@ -447,6 +447,64 @@
     if (await save({ about: { lang: abLang, reset: true } })) renderAboutForm();
   });
 
+  // ================= BLOG =================
+  const LANGN = { tr: "Türkçe", en: "English", ar: "العربية", fr: "Français", de: "Deutsch", ru: "Русский" };
+  const dShort = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch { return d; } };
+  function renderPosts() {
+    const list = content.blog || [];
+    $("#postList").innerHTML = list.length ? list.map((p, i) => `
+      <div class="item${p.visible === false ? " is-muted" : ""}">
+        <div class="item__main">
+          <div class="item__title">${esc(p.title)} ${p.visible === false ? '<span class="tag">Gizli</span>' : ""} <span class="tag">${esc(LANGN[p.lang] || p.lang)}</span></div>
+          <div class="item__meta"><span>${esc(dShort(p.date))}</span><a href="/blog/${esc(p.slug)}" target="_blank" rel="noopener">/blog/${esc(p.slug)}</a></div>
+          ${p.excerpt ? `<div class="item__text">${esc(p.excerpt)}</div>` : ""}
+        </div>
+        <div class="item__actions">
+          <button class="icon-btn" data-b-vis="${i}" title="${p.visible === false ? "Sitede göster" : "Sitede gizle"}" aria-label="Görünürlük"><svg><use href="#${p.visible === false ? "a-eyeoff" : "a-eye"}"/></svg></button>
+          <button class="icon-btn" data-b-edit="${i}" title="Düzenle" aria-label="Düzenle"><svg><use href="#a-edit"/></svg></button>
+          <button class="icon-btn" data-b-del="${i}" title="Sil" aria-label="Sil"><svg><use href="#a-trash"/></svg></button>
+        </div>
+      </div>`).join("") : `<p class="empty">Henüz yazı yok. "Yeni Yazı" ile ekleyin.</p>`;
+  }
+  loaders.blog = async () => { await loadContent(); renderPosts(); };
+  const bDlg = $("#postDlg"), bForm = $("#postForm");
+  let bEdit = null, bIndex = -1, bOldImg = null;
+  const bPreview = () => { $("#postImgBox").innerHTML = bEdit.image ? `<img src="${esc(bEdit.image)}" alt="">` : `<span class="muted">Fotoğraf yok — kapakta gelinlik çizimi görünür</span>`; $("#postImgRemove").hidden = !bEdit.image; };
+  function openPost(i) {
+    bIndex = i;
+    bEdit = i >= 0 ? { ...content.blog[i] } : { id: "b" + Date.now().toString(36), slug: "", lang: "tr", date: new Date().toISOString().slice(0, 10), gown: "g-aline", image: null, visible: true, title: "", excerpt: "", body: "" };
+    bOldImg = bEdit.image;
+    $("#postDlgTitle").textContent = i >= 0 ? "Yazıyı düzenle" : "Yeni yazı";
+    ["title", "slug", "date", "lang", "excerpt", "body"].forEach((k) => { bForm[k].value = bEdit[k] || ""; });
+    bForm.visible.checked = bEdit.visible !== false;
+    bPreview();
+    bDlg.showModal();
+  }
+  $("#addPost").addEventListener("click", () => openPost(-1));
+  $("#postImgInput").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const sv = $("#postSave"); sv.disabled = true;
+    try { bEdit.image = await upload(f, 1600); bPreview(); } catch { toast("Fotoğraf yüklenemedi"); } finally { sv.disabled = false; }
+  });
+  $("#postImgRemove").addEventListener("click", () => { bEdit.image = null; bPreview(); });
+  bDlg.addEventListener("close", async () => {
+    if (bDlg.returnValue !== "save") { if (bEdit && bEdit.image && bEdit.image !== bOldImg) delImg(bEdit.image); return; }
+    ["title", "slug", "date", "lang", "excerpt", "body"].forEach((k) => { bEdit[k] = bForm[k].value.trim(); });
+    bEdit.visible = bForm.visible.checked;
+    const list = [...(content.blog || [])];
+    if (bIndex >= 0) list[bIndex] = bEdit; else list.unshift(bEdit);
+    if (await save({ blog: list })) { if (bOldImg && bOldImg !== bEdit.image) delImg(bOldImg); renderPosts(); }
+  });
+  $("#postList").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset, list = [...(content.blog || [])];
+    if (d.bEdit) return openPost(+d.bEdit);
+    if (d.bVis) { const i = +d.bVis; list[i] = { ...list[i], visible: list[i].visible === false }; }
+    else if (d.bDel) { const i = +d.bDel; if (!confirm("Bu yazı silinsin mi?")) return; const [rm] = list.splice(i, 1); if (await save({ blog: list })) { delImg(rm.image); renderPosts(); } return; }
+    else return;
+    if (await save({ blog: list })) renderPosts();
+  });
+
   // ================= HİZMETLER & KVKK =================
   const textEditor = ({ kind, page, seg, form, state, reset, fill, read }) => {
     let l = "tr";

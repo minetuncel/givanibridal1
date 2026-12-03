@@ -289,3 +289,7 @@ symbol .f { fill: none; stroke: rgba(0,0,0,.08); stroke-width: .8; }
 .ab__tools .icon-btn { font-size: 16px; }
 .ab__foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }
 .ab__item--svc { grid-template-columns: 1fr; }
+
+.dlg--wide { width: min(860px, calc(100% - 24px)); }
+.pimg__box--wide { width: 220px; aspect-ratio: 4 / 3; place-items: center; font-size: 13px; padding: 10px; text-align: center; background: #f3f3f4; }
+.item.is-muted { opacity: .6; }

@@ -57,6 +57,32 @@ function cleanText(kind, a) {
   return null;
 }
 
+// Blog yazıları
+const slugify = (s) => String(s || "").toLocaleLowerCase("tr")
+  .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+function cleanBlog(list) {
+  if (!Array.isArray(list)) return null;
+  const seen = new Set();
+  return list.slice(0, 200).map((p, i) => {
+    let slug = slugify(p.slug || p.title) || "yazi-" + (i + 1);
+    while (seen.has(slug)) slug += "-2";
+    seen.add(slug);
+    return {
+      id: U.str(p.id, 30) || "b" + Date.now().toString(36) + i,
+      slug,
+      lang: U.ABOUT_LANGS.includes(p.lang) ? p.lang : "tr",
+      date: /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : new Date().toISOString().slice(0, 10),
+      gown: GOWNS.includes(p.gown) ? p.gown : "g-aline",
+      image: imgUrl(p.image),
+      visible: p.visible !== false,
+      title: U.str(p.title, 160),
+      excerpt: U.text(p.excerpt, 400),
+      body: U.text(p.body, 30000)
+    };
+  }).filter((p) => p.title);
+}
+
 function cleanProducts(list) {
   if (!Array.isArray(list)) return null;
   return list.slice(0, 300).map((p, i) => ({
@@ -257,6 +283,7 @@ module.exports = async (req, res) => {
       if (b.show) await db.setJSON("gv:show", cleanShow(b.show));
       if (b.reviews) { const r = cleanReviews(b.reviews); if (r) await db.setJSON("gv:reviews", r); }
       if (b.brides) { const br = cleanBrides(b.brides); if (br) await db.setJSON("gv:brides", br); }
+      if (b.blog) { const bl = cleanBlog(b.blog); if (bl) await db.setJSON("gv:blog", bl); }
       if (b.texts && ["kvkk", "svc"].includes(b.texts.kind) && U.ABOUT_LANGS.includes(b.texts.lang)) {
         const cur = (await db.getJSON("gv:texts", {})) || {};
         const k = b.texts.kind;

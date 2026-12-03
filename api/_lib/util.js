@@ -99,6 +99,7 @@ const DEFAULT_BRIDES = [];
 const DEFAULT_ABOUT = require("../../js/about.js");
 const ABOUT_LANGS = ["tr", "en", "ar", "fr", "de", "ru"];
 const DEFAULT_TEXTS = require("../../js/texts.js");
+const DEFAULT_BLOG = require("../../js/blog.js");
 // KVKK: dil yoksa İngilizce, o da yoksa Türkçe; hizmetler: her dilin kendi varsayılanı
 const mergeTexts = (stored) => {
   const st = stored || {};
@@ -112,8 +113,8 @@ const mergeTexts = (stored) => {
 const mergeAbout = (stored) => Object.fromEntries(ABOUT_LANGS.map((l) => [l, stored && stored[l] && stored[l].title ? stored[l] : DEFAULT_ABOUT[l]]));
 
 async function loadContent() {
-  const [s, p, sh, r, br, ab, tx] = await db.pipe([
-    ["GET", "gv:settings"], ["GET", "gv:products"], ["GET", "gv:show"], ["GET", "gv:reviews"], ["GET", "gv:brides"], ["GET", "gv:about"], ["GET", "gv:texts"]
+  const [s, p, sh, r, br, ab, tx, bl] = await db.pipe([
+    ["GET", "gv:settings"], ["GET", "gv:products"], ["GET", "gv:show"], ["GET", "gv:reviews"], ["GET", "gv:brides"], ["GET", "gv:about"], ["GET", "gv:texts"], ["GET", "gv:blog"]
   ]);
   const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
   const settings = { ...DEFAULT_SETTINGS, ...parse(s, {}) };
@@ -127,6 +128,7 @@ async function loadContent() {
     about: mergeAbout(parse(ab, null)),
     aboutEdited: Object.keys(parse(ab, {}) || {}),
     texts: mergeTexts(parse(tx, null)),
+    blog: parse(bl, DEFAULT_BLOG),
     textsEdited: Object.fromEntries(Object.entries(parse(tx, {}) || {}).map(([k, v]) => [k, Object.keys(v || {})]))
   };
 }
@@ -187,6 +189,6 @@ async function requireAdmin(req) {
 
 module.exports = {
   send, query, body, ip, cookies, uid, day, str, text, rateLimit,
-  DEFAULT_SETTINGS, DEFAULT_PRODUCTS, DEFAULT_SHOW, DEFAULT_REVIEWS, DEFAULT_BRIDES, DEFAULT_ABOUT, DEFAULT_TEXTS, ABOUT_LANGS, loadContent,
+  DEFAULT_SETTINGS, DEFAULT_PRODUCTS, DEFAULT_SHOW, DEFAULT_REVIEWS, DEFAULT_BRIDES, DEFAULT_ABOUT, DEFAULT_TEXTS, DEFAULT_BLOG, ABOUT_LANGS, loadContent,
   getAdmin, checkPassword, setPassword, createSession, destroySession, requireAdmin
 };
