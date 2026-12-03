@@ -10,6 +10,7 @@
   let REVIEWS = [];
   let BRIDES = [];
   let ABOUT = window.GIVANI_ABOUT || {};
+  let TEXTS = window.GIVANI_TEXTS || { kvkk: {}, svc: {} };
   let SETTINGS = {
     whatsapp: "905309518934",
     phone: "0530 951 89 34",
@@ -351,8 +352,14 @@
       type: $('input[name="bookType"]:checked').value,
       name: nameIn.value.trim(), phone: phoneIn.value.trim(),
       date: dateIn.value, time: timeIn.value, lang, hp: form.hp.value,
-      model: bookModel && byId(bookModel) ? prodName(byId(bookModel)) : ""
+      model: bookModel && byId(bookModel) ? prodName(byId(bookModel)) : "",
+      kvkk: form.kvkk.checked
     };
+    if (!data.kvkk) {
+      form.kvkk.closest(".kvkk-check").classList.add("is-invalid");
+      const m = $("#bookingOk"); m.textContent = t("kvkk.required"); m.hidden = false;
+      return;
+    }
     btn.disabled = true; btn.textContent = t("form.sending");
     const ok = await post("booking", data).catch(() => false);
     btn.disabled = false; btn.textContent = t("form.send");
@@ -373,8 +380,9 @@
   cForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = cForm.elements, msg = $("#contactMsg");
-    const data = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), message: f.message.value.trim(), lang, hp: f.hp.value };
+    const data = { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), message: f.message.value.trim(), lang, hp: f.hp.value, kvkk: f.kvkk.checked };
     if (!data.name || !data.message || (!data.phone && !data.email)) { msg.textContent = t("form.required"); msg.hidden = false; return; }
+    if (!data.kvkk) { f.kvkk.closest(".kvkk-check").classList.add("is-invalid"); msg.textContent = t("kvkk.required"); msg.hidden = false; return; }
     const btn = cForm.querySelector("button[type=submit]");
     btn.disabled = true; btn.textContent = t("form.sending");
     const ok = await post("contact", data).catch(() => false);
@@ -382,6 +390,56 @@
     if (ok) { cForm.reset(); msg.textContent = t("contact.ok"); }
     else msg.innerHTML = `${esc(t("form.error"))} <a data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">WhatsApp</a>`;
     msg.hidden = false;
+  });
+
+  // ================= KVKK & HİZMETLER =================
+  // Basit biçim: boş satır paragraf ayırır, "## " ile başlayan satır alt başlıktır
+  const richText = (s) => String(s || "").split(/\n{2,}/).map((blk) => {
+    const lines = blk.split("\n");
+    let out = "";
+    if (/^##\s+/.test(lines[0])) out += `<h4>${esc(lines.shift().replace(/^##\s+/, ""))}</h4>`;
+    if (lines.length) out += `<p>${lines.map(esc).join("<br>")}</p>`;
+    return out;
+  }).join("");
+  const fillVars = (s) => String(s || "").replace(/\{email\}/g, SETTINGS.email || "").replace(/\{address\}/g, String(SETTINGS.address || "").replace(/\n/g, ", "));
+  const kvkkLayer = $("#kvkkLayer");
+  let kvkkBack = null;
+  const openKvkk = () => {
+    const K = (TEXTS.kvkk || {})[lang] || (TEXTS.kvkk || {}).tr || {};
+    $("#kvkkTitle").textContent = K.title || t("kvkk.link");
+    $("#kvkkText").innerHTML = richText(fillVars(K.body));
+    kvkkBack = document.activeElement;
+    kvkkLayer.hidden = false;
+    kvkkLayer.querySelector(".modal__body").scrollTop = 0;
+    kvkkLayer.querySelector("[data-kvkk-close].icon-btn").focus({ preventScroll: true });
+    ev("kvkk_open");
+  };
+  const closeKvkk = () => { kvkkLayer.hidden = true; kvkkBack?.focus?.({ preventScroll: true }); };
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-kvkk]")) { e.preventDefault(); e.stopPropagation(); openKvkk(); }
+    else if (e.target.closest("[data-kvkk-close]")) { e.stopPropagation(); closeKvkk(); }
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !kvkkLayer.hidden) { e.stopImmediatePropagation(); closeKvkk(); } }, true);
+  document.addEventListener("change", (e) => { if (e.target.name === "kvkk") { e.target.setCustomValidity(""); if (e.target.checked) e.target.closest(".kvkk-check")?.classList.remove("is-invalid"); } });
+  // Tarayıcının kendi uyarısı yerine sitenin dilinde KVKK uyarısı
+  $$('input[name="kvkk"]').forEach((cb) => cb.addEventListener("invalid", () => {
+    cb.setCustomValidity(cb.checked ? "" : t("kvkk.required"));
+    cb.closest(".kvkk-check")?.classList.add("is-invalid");
+  }));
+  if (location.hash === "#kvkk") setTimeout(openKvkk, 0);
+
+  const svcList = () => (TEXTS.svc || {})[lang] || (TEXTS.svc || {}).tr || [];
+  function renderServices() {
+    const list = svcList();
+    $$(".svc[data-svc]").forEach((b) => { const it = list.find((x) => x.key === b.dataset.svc); if (it) b.querySelector("span").textContent = it.title; });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".svc[data-svc]"); if (!b) return;
+    const it = svcList().find((x) => x.key === b.dataset.svc); if (!it) return;
+    $("#svcTitle").textContent = it.title;
+    $("#svcText").innerHTML = richText(it.text);
+    openLayer("svc");
+    ev("service_open");
   });
 
   // ================= HAKKIMIZDA =================
@@ -843,6 +901,7 @@
     renderBooked();
     renderBookModel();
     renderAbout();
+    renderServices();
     renderSizes();
     renderShowSection();
     renderBrides();
@@ -886,6 +945,7 @@
       if (Array.isArray(c.reviews)) REVIEWS = c.reviews;
       if (Array.isArray(c.brides)) BRIDES = c.brides.filter((im) => im && im.src);
       if (c.about && typeof c.about === "object") ABOUT = c.about;
+      if (c.texts && typeof c.texts === "object") TEXTS = c.texts;
       cleanSaved();
       applyLang();
     })

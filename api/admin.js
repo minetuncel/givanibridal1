@@ -43,6 +43,20 @@ function cleanAboutLang(a) {
   return out.title ? out : null;
 }
 
+// KVKK metni ve hizmet açıklamaları
+function cleanText(kind, a) {
+  if (kind === "kvkk") {
+    const v = { title: U.str(a && a.title, 120), body: U.text(a && a.body, 20000) };
+    return v.title && v.body ? v : null;
+  }
+  if (kind === "svc") {
+    if (!Array.isArray(a)) return null;
+    const v = a.slice(0, 12).map((x, i) => ({ key: U.str(x && x.key, 30) || "s" + i, title: U.str(x && x.title, 80), text: U.text(x && x.text, 3000) })).filter((x) => x.title);
+    return v.length ? v : null;
+  }
+  return null;
+}
+
 function cleanProducts(list) {
   if (!Array.isArray(list)) return null;
   return list.slice(0, 300).map((p, i) => ({
@@ -243,6 +257,14 @@ module.exports = async (req, res) => {
       if (b.show) await db.setJSON("gv:show", cleanShow(b.show));
       if (b.reviews) { const r = cleanReviews(b.reviews); if (r) await db.setJSON("gv:reviews", r); }
       if (b.brides) { const br = cleanBrides(b.brides); if (br) await db.setJSON("gv:brides", br); }
+      if (b.texts && ["kvkk", "svc"].includes(b.texts.kind) && U.ABOUT_LANGS.includes(b.texts.lang)) {
+        const cur = (await db.getJSON("gv:texts", {})) || {};
+        const k = b.texts.kind;
+        cur[k] = cur[k] || {};
+        if (b.texts.reset) delete cur[k][b.texts.lang];
+        else { const v = cleanText(k, b.texts.data); if (v) cur[k][b.texts.lang] = v; }
+        await db.setJSON("gv:texts", cur);
+      }
       if (b.about && U.ABOUT_LANGS.includes(b.about.lang)) {
         const cur = (await db.getJSON("gv:about", {})) || {};
         if (b.about.reset) delete cur[b.about.lang];

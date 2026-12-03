@@ -21,7 +21,7 @@ const EVENTS = new Set([
   "whatsapp_click", "phone_click", "instagram_click", "pinterest_click", "email_click", "map_click", "directions_click",
   "fav_add", "cart_add", "book_click", "product_click", "search", "gallery_open", "gallery_photo", "size_guide_open",
   "shipping_open", "lang_change", "intro_enter", "booking_submit", "contact_submit", "reviews_more",
-  "brides_open", "brides_photo", "job_open", "job_submit", "view_careers",
+  "brides_open", "brides_photo", "job_open", "job_submit", "view_careers", "about_open", "kvkk_open", "service_open",
   "view_collection", "view_new_season", "view_atelier", "view_brides", "view_show", "view_booking", "view_reviews", "view_contact"
 ]);
 
@@ -86,11 +86,13 @@ module.exports = async (req, res) => {
         date: /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : "",
         time: /^\d{2}:\d{2}$/.test(b.time) ? b.time : "",
         model: U.str(b.model, 80),
+        kvkkAt: new Date().toISOString(),
         lang: U.str(b.lang, 5),
         status: "new",
         createdAt: new Date().toISOString()
       };
       if (!item.name || !item.phone || !item.date || !item.time) return U.send(res, 400, { ok: false, reason: "fields" });
+      if (b.kvkk !== true) return U.send(res, 400, { ok: false, reason: "kvkk" });
       await db.pipe([
         ["HSET", "gv:bookings", item.id, JSON.stringify(item)],
         ["HINCRBY", "gv:ev:" + d, "booking_submit", 1], ["EXPIRE", "gv:ev:" + d, TTL]
@@ -109,10 +111,12 @@ module.exports = async (req, res) => {
         email: U.str(b.email, 120),
         message: U.text(b.message, 2000),
         lang: U.str(b.lang, 5),
+        kvkkAt: new Date().toISOString(),
         read: false,
         createdAt: new Date().toISOString()
       };
       if (!item.name || !item.message || (!item.phone && !item.email)) return U.send(res, 400, { ok: false, reason: "fields" });
+      if (b.kvkk !== true) return U.send(res, 400, { ok: false, reason: "kvkk" });
       await db.pipe([
         ["HSET", "gv:messages", item.id, JSON.stringify(item)],
         ["HINCRBY", "gv:ev:" + d, "contact_submit", 1], ["EXPIRE", "gv:ev:" + d, TTL]

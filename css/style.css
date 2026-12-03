@@ -1610,3 +1610,38 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 @media (max-width: 760px) { .about-modal { width: 100%; } }
 .about-modal .modal__head { justify-content: space-between; }
 .about-modal__brand { flex: 1; }
+
+/* ---------- Hizmet kartları (tıklanınca bilgi açılır) ---------- */
+.services .svc {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 18px 2px 4px; border: 0; border-top: 1px solid var(--ink); background: none; text-align: start;
+  font: inherit; font-size: 19px; font-weight: 500; color: var(--ink); cursor: pointer;
+  transition: padding .3s var(--ease);
+}
+.services .svc i { font-style: normal; font-weight: 300; font-size: 22px; color: #8a8a8e; transition: transform .3s var(--ease), color .3s; }
+.services .svc:hover { padding-inline-start: 6px; }
+.services .svc:hover i { transform: rotate(90deg); color: var(--ink); }
+.svc-modal__text h4 { font-size: 16px; font-weight: 600; margin: 18px 0 6px; }
+.svc-modal__text p { font-size: 16.5px; line-height: 1.7; color: #3a3a3c; margin: 0 0 12px; }
+.svc-modal .btn { margin-top: 10px; }
+
+/* ---------- KVKK onay kutusu ---------- */
+.kvkk-check {
+  display: flex; align-items: flex-start; gap: 10px; grid-column: 1 / -1;
+  font-size: 13.5px; line-height: 1.5; color: #555; cursor: pointer; text-align: start;
+  padding: 6px 4px; border-radius: 10px; border: 1px solid transparent;
+}
+.kvkk-check input { flex: none; width: 18px !important; height: 18px; min-height: 0 !important; margin: 1px 0 0; padding: 0 !important; accent-color: var(--ink); }
+.kvkk-check.is-invalid { border-color: #b3261e; background: rgba(179,38,30,.04); padding: 6px 8px; }
+.kvkk-link { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.booking__form .kvkk-check { order: 10; }
+
+/* ---------- KVKK penceresi (diğer pencerelerin üstünde) ---------- */
+.kvkk-layer { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px; }
+.kvkk-layer__bg { position: absolute; inset: 0; background: rgba(20,20,22,.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.kvkk-layer .kvkk-modal { position: relative; width: min(760px, 100%); max-height: 88vh; display: flex; flex-direction: column; background: #fff; border-radius: 20px; box-shadow: 0 24px 64px rgba(0,0,0,.18); overflow: hidden; animation: introSoft .35s ease both; }
+.kvkk-layer .modal__body { overflow-y: auto; }
+.kvkk-text h4 { font-size: 16px; font-weight: 600; margin: 20px 0 6px; }
+.kvkk-text p { font-size: 15px; line-height: 1.7; color: #3a3a3c; margin: 0 0 10px; }
+@media (max-width: 760px) { .kvkk-layer { padding: 0; align-items: end; } .kvkk-layer .kvkk-modal { max-height: 92vh; border-radius: 20px 20px 0 0; } }
+@media (max-width: 1080px) { .booking__form .kvkk-check { order: 0; } .booking__form .btn { order: 11; } }

@@ -202,6 +202,30 @@
   </div>
 </div>
 
+<!-- Hizmet bilgisi -->
+<div class="modal modal--narrow svc-modal" id="panel-svc" role="dialog" aria-modal="true" aria-labelledby="svcTitle" hidden>
+  <div class="modal__head">
+    <h3 id="svcTitle"></h3>
+    <button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal__body">
+    <div class="svc-modal__text" id="svcText"></div>
+    <a class="btn" href="#randevu" data-close data-i18n="action.book">Randevu Al</a>
+  </div>
+</div>
+
+<!-- KVKK aydınlatma metni: diğer pencerelerin üstünde açılır -->
+<div class="kvkk-layer" id="kvkkLayer" hidden>
+  <div class="kvkk-layer__bg" data-kvkk-close></div>
+  <div class="kvkk-modal" role="dialog" aria-modal="true" aria-labelledby="kvkkTitle">
+    <div class="modal__head">
+      <h3 id="kvkkTitle"></h3>
+      <button class="icon-btn" data-kvkk-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal__body"><div class="kvkk-text" id="kvkkText"></div></div>
+  </div>
+</div>
+
 <!-- Hakkımızda -->
 <div class="modal about-modal" id="panel-about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
   <div class="modal__head">
@@ -258,7 +282,7 @@
         </div>
       </fieldset>
       <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="jf__consent is-req"><input type="checkbox" name="consent" required><span data-i18n="job.consent">Kişisel verilerimin yalnızca iş başvurumun değerlendirilmesi amacıyla işlenmesini ve saklanmasını kabul ediyorum.</span></label>
+      <label class="jf__consent is-req"><input type="checkbox" name="consent" required><span><span data-i18n="job.consent">Başvuru bilgilerimin ve özgeçmişimin yalnızca başvurumun değerlendirilmesi ve bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
       <button type="submit" class="btn btn--block" data-i18n="job.submit">Başvuruyu Gönder</button>
       <p class="form__msg" id="jobMsg" role="status" hidden></p>
     </form>
@@ -363,10 +387,10 @@
   <!-- Hizmetler -->
   <section class="section">
     <div class="wrap services">
-      <div data-i18n="svc.fitting">Özel Prova</div>
-      <div data-i18n="svc.alteration">Tadilat</div>
-      <div data-i18n="svc.accessories">Aksesuar</div>
-      <div data-i18n="svc.packaging">Özel Paketleme</div>
+      <button type="button" class="svc" data-svc="fitting"><span data-i18n="svc.fitting">Özel Prova</span><i aria-hidden="true">+</i></button>
+      <button type="button" class="svc" data-svc="alteration"><span data-i18n="svc.alteration">Tadilat</span><i aria-hidden="true">+</i></button>
+      <button type="button" class="svc" data-svc="accessories"><span data-i18n="svc.accessories">Aksesuar</span><i aria-hidden="true">+</i></button>
+      <button type="button" class="svc" data-svc="packaging"><span data-i18n="svc.packaging">Özel Paketleme</span><i aria-hidden="true">+</i></button>
     </div>
   </section>
 
@@ -408,6 +432,7 @@
           <option value="" disabled selected>Saat</option>
         </select>
         <button type="submit" class="btn" data-i18n="form.send">Gönder</button>
+        <label class="kvkk-check"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
       </form>
       <p class="booking__ok" id="bookingOk" hidden></p>
     </div>
@@ -424,6 +449,7 @@
           <input name="phone" type="tel" autocomplete="tel" placeholder="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone">
           <input name="email" type="email" autocomplete="email" class="span2" placeholder="E-posta" data-i18n-placeholder="form.email" data-i18n-aria="form.email">
           <textarea name="message" rows="5" class="span2" placeholder="Mesajınız" data-i18n-placeholder="form.message" data-i18n-aria="form.message" required></textarea>
+          <label class="kvkk-check span2"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
           <button type="submit" class="btn span2" data-i18n="form.send">Gönder</button>
           <p class="form__note span2" id="contactMsg" role="status" hidden></p>
         </form>
@@ -475,6 +501,7 @@
       <a href="#beden-rehberi" data-open="size" data-i18n="footer.size">Beden Rehberi</a>
       <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
       <a href="#is-basvurusu" data-open="job" data-i18n="job.footer">İş Başvurusu</a>
+      <a href="#kvkk" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</a>
     </div>
     <div class="footer__col">
       <h4 data-i18n="nav.contact">İletişim</h4>
@@ -505,6 +532,7 @@
 <script src="js/products.js"></script>
 <script src="js/defile.js"></script>
 <script src="js/about.js"></script>
+<script src="js/texts.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

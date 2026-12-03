@@ -447,6 +447,49 @@
     if (await save({ about: { lang: abLang, reset: true } })) renderAboutForm();
   });
 
+  // ================= HİZMETLER & KVKK =================
+  const textEditor = ({ kind, page, seg, form, state, reset, fill, read }) => {
+    let l = "tr";
+    const render = () => {
+      const v = content && content.texts && content.texts[kind] ? content.texts[kind][l] : null;
+      const edited = (content && content.textsEdited && content.textsEdited[kind] || []).includes(l);
+      fill(v);
+      $(state).textContent = edited ? "Bu dilde sizin düzenlediğiniz metin yayında." : "Bu dilde hazır (varsayılan) metin yayında. Değiştirip kaydettiğinizde sizin metniniz kullanılır.";
+      $(reset).hidden = !edited;
+      $$(seg + " button").forEach((b) => b.classList.toggle("is-active", b.dataset.l === l));
+      $(form).dir = l === "ar" ? "rtl" : "ltr";
+    };
+    loaders[page] = async () => { await loadContent(); render(); };
+    $$(seg + " button").forEach((b) => b.addEventListener("click", () => { l = b.dataset.l; render(); }));
+    $(form).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = read(); if (!data) return;
+      if (await save({ texts: { kind, lang: l, data } })) render();
+    });
+    $(reset).addEventListener("click", async () => {
+      if (!confirm("Bu dildeki metniniz silinip hazır metne dönülsün mü?")) return;
+      if (await save({ texts: { kind, lang: l, reset: true } })) render();
+    });
+  };
+  textEditor({
+    kind: "svc", page: "services", seg: "#svcLang", form: "#svcForm", state: "#svcState", reset: "#svcReset",
+    fill: (v) => { $("#svcItems").innerHTML = (v || []).map((s) => `<div class="ab__item ab__item--svc" data-key="${esc(s.key)}"><input data-f="title" maxlength="80" value="${esc(s.title)}" placeholder="Başlık"><textarea data-f="text" rows="6" maxlength="3000" placeholder="Açıklama">${esc(s.text)}</textarea></div>`).join(""); },
+    read: () => {
+      const items = $$("#svcItems .ab__item").map((it) => ({ key: it.dataset.key, title: it.querySelector("[data-f=title]").value.trim(), text: it.querySelector("[data-f=text]").value.trim() }));
+      if (items.some((x) => !x.title)) { toast("Başlıklar boş olamaz"); return null; }
+      return items;
+    }
+  });
+  textEditor({
+    kind: "kvkk", page: "kvkk", seg: "#kvkkLang", form: "#kvkkForm", state: "#kvkkState", reset: "#kvkkReset",
+    fill: (v) => { $("#kvkkForm").title.value = (v && v.title) || ""; $("#kvkkForm").body.value = (v && v.body) || ""; },
+    read: () => {
+      const f = $("#kvkkForm"), d = { title: f.title.value.trim(), body: f.body.value.trim() };
+      if (!d.title || !d.body) { toast("Başlık ve metin boş olamaz"); return null; }
+      return d;
+    }
+  });
+
   // ================= İÇERİK KAYDETME =================
   async function loadContent() {
     const r = await api("content");
