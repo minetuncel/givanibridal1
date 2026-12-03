@@ -484,9 +484,13 @@
           <h2 class="title title--left" data-i18n="blog.title">Blog</h2>
           <p class="blog-sec__sub" data-i18n="blog.sub">Gelinlik modelleri, moda ve hayalinizdeki gelinliğe giden yol üzerine.</p>
         </div>
-        <a class="btn btn--outline" href="/blog" data-i18n="blog.all">Tüm yazılar</a>
+        <div class="blog-sec__tools">
+          <a class="btn btn--outline" href="/blog" data-i18n="blog.all">Tüm yazılar</a>
+          <button class="brides-sec__btn rail-prev" id="blogPrev" aria-label="Önceki" data-i18n-aria="show.prev"><svg><use href="#i-chev"/></svg></button>
+          <button class="brides-sec__btn rail-next" id="blogNext" aria-label="Sonraki" data-i18n-aria="show.next"><svg><use href="#i-chev"/></svg></button>
+        </div>
       </div>
-      <div class="bl-grid" id="blogGrid"></div>
+      <div class="bl-grid blog-rail" id="blogGrid"></div>
     </div>
   </section>
 

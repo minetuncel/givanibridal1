@@ -1743,3 +1743,20 @@ body::before {
 @media (max-width: 900px) { .blog-sec .bl-grid { grid-template-columns: 1fr; gap: 28px; } .blog-sec__head { flex-direction: column; align-items: flex-start; } }
 @media (max-width: 760px) { .post-modal { width: 100%; } }
 .blog-sec .bl-card__img.shot { display: flex; }
+
+/* Blog: yana kaydırılabilen şerit */
+.blog-sec__tools { display: flex; align-items: center; gap: 8px; }
+.blog-sec__tools .btn { margin-inline-end: 6px; }
+.blog-sec .blog-rail {
+  display: flex; grid-template-columns: none; gap: clamp(18px, 2.4vw, 30px);
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 4px 2px 18px;
+}
+.blog-sec .blog-rail::-webkit-scrollbar { display: none; }
+.blog-sec .blog-rail .bl-card { flex: 0 0 calc((100% - 2 * clamp(18px, 2.4vw, 30px)) / 3); scroll-snap-align: start; }
+.brides-sec__btn:disabled { opacity: .35; pointer-events: none; }
+#blog.is-static .brides-sec__btn { display: none; }
+@media (max-width: 900px) {
+  .blog-sec .blog-rail .bl-card { flex-basis: 78%; }
+  .blog-sec__tools .brides-sec__btn { display: none; }
+}

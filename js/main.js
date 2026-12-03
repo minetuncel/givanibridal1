@@ -454,7 +454,7 @@
     ? `<img class="bl-card__img" src="${esc(p.image)}" alt="" loading="lazy">`
     : `<div class="bl-card__img shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${esc(p.gown || "g-aline")}"/></svg></div>`;
   function renderBlog() {
-    const list = blogPosts().slice(0, 3);
+    const list = blogPosts().slice(0, 12);
     $("#blog").hidden = !list.length;
     $("#blogGrid").innerHTML = list.map((p) => `
       <a class="bl-card" href="/blog/${esc(p.slug)}" data-post="${esc(p.slug)}">
@@ -464,7 +464,23 @@
         <p>${esc(p.excerpt)}</p>
         <span class="bl-card__more">${esc(t("blog.more"))}</span>
       </a>`).join("");
+    requestAnimationFrame(() => blogArrows());
   }
+  // Blog şeridi: oklarla bir kart yana kayar
+  const blogStep = (d) => {
+    const g = $("#blogGrid"), card = g.querySelector(".bl-card"); if (!card) return;
+    const w = card.getBoundingClientRect().width + parseFloat(getComputedStyle(g).columnGap || 24);
+    g.scrollBy({ left: d * w * (document.dir === "rtl" ? -1 : 1), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
+  $("#blogPrev").addEventListener("click", () => blogStep(-1));
+  $("#blogNext").addEventListener("click", () => blogStep(1));
+  const blogArrows = () => {
+    const g = $("#blogGrid"), max = g.scrollWidth - g.clientWidth, x = Math.abs(g.scrollLeft);
+    $("#blogPrev").disabled = x < 4; $("#blogNext").disabled = x > max - 4;
+    $("#blog").classList.toggle("is-static", max < 4);
+  };
+  $("#blogGrid").addEventListener("scroll", () => { clearTimeout(blogArrows.t); blogArrows.t = setTimeout(blogArrows, 80); }, { passive: true });
+  addEventListener("resize", blogArrows);
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-post]"); if (!a) return;
     const p = BLOG.find((x) => x.slug === a.dataset.post); if (!p) return;
