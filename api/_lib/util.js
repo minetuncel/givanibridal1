@@ -96,10 +96,14 @@ const DEFAULT_SHOW = {
 };
 const DEFAULT_REVIEWS = [];
 const DEFAULT_BRIDES = [];
+const DEFAULT_ABOUT = require("../../js/about.js");
+const ABOUT_LANGS = ["tr", "en", "ar", "fr", "de", "ru"];
+// Yönetimde düzenlenen dil, varsayılan metnin yerine geçer
+const mergeAbout = (stored) => Object.fromEntries(ABOUT_LANGS.map((l) => [l, stored && stored[l] && stored[l].title ? stored[l] : DEFAULT_ABOUT[l]]));
 
 async function loadContent() {
-  const [s, p, sh, r, br] = await db.pipe([
-    ["GET", "gv:settings"], ["GET", "gv:products"], ["GET", "gv:show"], ["GET", "gv:reviews"], ["GET", "gv:brides"]
+  const [s, p, sh, r, br, ab] = await db.pipe([
+    ["GET", "gv:settings"], ["GET", "gv:products"], ["GET", "gv:show"], ["GET", "gv:reviews"], ["GET", "gv:brides"], ["GET", "gv:about"]
   ]);
   const parse = (v, d) => { try { return v == null ? d : JSON.parse(v); } catch { return d; } };
   const settings = { ...DEFAULT_SETTINGS, ...parse(s, {}) };
@@ -109,7 +113,9 @@ async function loadContent() {
     products: parse(p, DEFAULT_PRODUCTS),
     show: { ...DEFAULT_SHOW, ...parse(sh, {}) },
     reviews: parse(r, DEFAULT_REVIEWS),
-    brides: parse(br, DEFAULT_BRIDES)
+    brides: parse(br, DEFAULT_BRIDES),
+    about: mergeAbout(parse(ab, null)),
+    aboutEdited: Object.keys(parse(ab, {}) || {})
   };
 }
 
@@ -169,6 +175,6 @@ async function requireAdmin(req) {
 
 module.exports = {
   send, query, body, ip, cookies, uid, day, str, text, rateLimit,
-  DEFAULT_SETTINGS, DEFAULT_PRODUCTS, DEFAULT_SHOW, DEFAULT_REVIEWS, DEFAULT_BRIDES, loadContent,
+  DEFAULT_SETTINGS, DEFAULT_PRODUCTS, DEFAULT_SHOW, DEFAULT_REVIEWS, DEFAULT_BRIDES, DEFAULT_ABOUT, ABOUT_LANGS, loadContent,
   getAdmin, checkPassword, setPassword, createSession, destroySession, requireAdmin
 };

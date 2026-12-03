@@ -275,3 +275,16 @@ symbol .f { fill: none; stroke: rgba(0,0,0,.08); stroke-width: .8; }
 .job__cv span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
 .job__cv em { font-style: normal; color: var(--muted); font-size: 13px; }
 .job__link { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+
+/* Hakkımızda düzenleyici */
+.ab { display: flex; flex-direction: column; gap: 18px; }
+.ab__state { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--soft); font-size: 14px; color: var(--muted); }
+.ab__group { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ab__gh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ab__gh h3 { margin: 0; font-size: 17px; }
+.ab__item { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ab__item input { grid-column: 1; font-weight: 500; }
+.ab__item textarea { grid-column: 1; }
+.ab__tools { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; }
+.ab__tools .icon-btn { font-size: 16px; }
+.ab__foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }

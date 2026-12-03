@@ -30,6 +30,19 @@ function cleanSettings(s = {}) {
   };
 }
 
+// Hakkımızda: dil başına başlık, giriş, bölümler ve sık sorulan sorular
+function cleanAboutLang(a) {
+  if (!a || typeof a !== "object") return null;
+  const t = (v, n) => U.text(v, n);
+  const out = {
+    title: U.str(a.title, 80),
+    lead: t(a.lead, 1200),
+    sections: (Array.isArray(a.sections) ? a.sections : []).slice(0, 12).map((x) => ({ h: U.str(x && x.h, 120), p: t(x && x.p, 2500) })).filter((x) => x.h || x.p),
+    faq: (Array.isArray(a.faq) ? a.faq : []).slice(0, 20).map((x) => ({ q: U.str(x && x.q, 200), a: t(x && x.a, 1500) })).filter((x) => x.q && x.a)
+  };
+  return out.title ? out : null;
+}
+
 function cleanProducts(list) {
   if (!Array.isArray(list)) return null;
   return list.slice(0, 300).map((p, i) => ({
@@ -230,6 +243,12 @@ module.exports = async (req, res) => {
       if (b.show) await db.setJSON("gv:show", cleanShow(b.show));
       if (b.reviews) { const r = cleanReviews(b.reviews); if (r) await db.setJSON("gv:reviews", r); }
       if (b.brides) { const br = cleanBrides(b.brides); if (br) await db.setJSON("gv:brides", br); }
+      if (b.about && U.ABOUT_LANGS.includes(b.about.lang)) {
+        const cur = (await db.getJSON("gv:about", {})) || {};
+        if (b.about.reset) delete cur[b.about.lang];
+        else { const v = cleanAboutLang(b.about.data); if (v) cur[b.about.lang] = v; }
+        await db.setJSON("gv:about", cur);
+      }
       return U.send(res, 200, { ok: true, ...(await U.loadContent()) });
     }
 

@@ -9,6 +9,7 @@
   let IMGS = (SHOW.images || []).filter((im) => im && im.src);
   let REVIEWS = [];
   let BRIDES = [];
+  let ABOUT = window.GIVANI_ABOUT || {};
   let SETTINGS = {
     whatsapp: "905309518934",
     phone: "0530 951 89 34",
@@ -210,7 +211,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   };
 
-  const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open" };
+  const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open", about: "about_open" };
   const openLayer = (name) => {
     const prev = document.activeElement;
     closeAll();
@@ -382,6 +383,25 @@
     else msg.innerHTML = `${esc(t("form.error"))} <a data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">WhatsApp</a>`;
     msg.hidden = false;
   });
+
+  // ================= HAKKIMIZDA =================
+  const para = (s) => String(s || "").split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join("");
+  function renderAbout() {
+    const A = ABOUT[lang] || ABOUT.tr || {};
+    if (!A.title) return;
+    $("#aboutBody").innerHTML = `
+      <article class="about__article">
+        <h2 class="about__title" id="aboutTitle">${esc(A.title)}</h2>
+        <div class="about__lead">${para(A.lead)}</div>
+        ${(A.sections || []).map((s) => `<section class="about__sec">${s.h ? `<h3>${esc(s.h)}</h3>` : ""}${para(s.p)}</section>`).join("")}
+        ${(A.faq || []).length ? `<section class="about__faq"><h3>${esc(t("about.faq"))}</h3>${A.faq.map((f) => `<details><summary>${esc(f.q)}</summary>${para(f.a)}</details>`).join("")}</section>` : ""}
+        <div class="about__cta">
+          <a class="btn" href="#randevu" data-close>${esc(t("action.book"))}</a>
+          <a class="btn btn--outline" data-wa data-track="whatsapp_click" href="${waLink()}" target="_blank" rel="noopener">${esc(t("about.wa"))}</a>
+        </div>
+      </article>`;
+  }
+  if (location.pathname.startsWith("/hakkimizda") || location.hash === "#hakkimizda") setTimeout(() => openLayer("about"), 0);
 
   // ================= İŞ BAŞVURUSU =================
   const jForm = $("#jobForm");
@@ -822,6 +842,7 @@
     fillTimes();
     renderBooked();
     renderBookModel();
+    renderAbout();
     renderSizes();
     renderShowSection();
     renderBrides();
@@ -864,6 +885,7 @@
       if (c.show) { SHOW = c.show; IMGS = (SHOW.images || []).filter((im) => im && im.src); }
       if (Array.isArray(c.reviews)) REVIEWS = c.reviews;
       if (Array.isArray(c.brides)) BRIDES = c.brides.filter((im) => im && im.src);
+      if (c.about && typeof c.about === "object") ABOUT = c.about;
       cleanSaved();
       applyLang();
     })

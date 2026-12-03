@@ -402,6 +402,51 @@
     }
   });
 
+  // ================= HAKKIMIZDA =================
+  let abLang = "tr";
+  const abForm = $("#aboutForm");
+  const abRow = (kind, a = "", b = "") => kind === "sec"
+    ? `<div class="ab__item" data-kind="sec"><input data-f="h" maxlength="120" placeholder="Bölüm başlığı" value="${esc(a)}"><textarea data-f="p" rows="4" maxlength="2500" placeholder="Bölüm yazısı">${esc(b)}</textarea><div class="ab__tools"><button type="button" class="icon-btn" data-ab="up" title="Yukarı" aria-label="Yukarı">↑</button><button type="button" class="icon-btn" data-ab="down" title="Aşağı" aria-label="Aşağı">↓</button><button type="button" class="icon-btn" data-ab="del" title="Sil" aria-label="Sil"><svg><use href="#a-trash"/></svg></button></div></div>`
+    : `<div class="ab__item" data-kind="faq"><input data-f="q" maxlength="200" placeholder="Soru" value="${esc(a)}"><textarea data-f="a" rows="3" maxlength="1500" placeholder="Cevap">${esc(b)}</textarea><div class="ab__tools"><button type="button" class="icon-btn" data-ab="up" title="Yukarı" aria-label="Yukarı">↑</button><button type="button" class="icon-btn" data-ab="down" title="Aşağı" aria-label="Aşağı">↓</button><button type="button" class="icon-btn" data-ab="del" title="Sil" aria-label="Sil"><svg><use href="#a-trash"/></svg></button></div></div>`;
+  function renderAboutForm() {
+    const A = (content && content.about && content.about[abLang]) || {};
+    const edited = (content && content.aboutEdited || []).includes(abLang);
+    abForm.title.value = A.title || "";
+    abForm.lead.value = A.lead || "";
+    $("#abSecs").innerHTML = (A.sections || []).map((s) => abRow("sec", s.h, s.p)).join("");
+    $("#abFaqs").innerHTML = (A.faq || []).map((f) => abRow("faq", f.q, f.a)).join("");
+    $("#aboutState").textContent = edited ? "Bu dilde sizin düzenlediğiniz metin yayında." : "Bu dilde hazır (varsayılan) metin yayında. Değiştirip kaydettiğinizde sizin metniniz kullanılır.";
+    $("#aboutReset").hidden = !edited;
+    $$("#aboutLang button").forEach((b) => b.classList.toggle("is-active", b.dataset.l === abLang));
+    abForm.dir = abLang === "ar" ? "rtl" : "ltr";
+  }
+  loaders.about = async () => { await loadContent(); renderAboutForm(); };
+  $$("#aboutLang button").forEach((b) => b.addEventListener("click", () => { abLang = b.dataset.l; renderAboutForm(); }));
+  $("#abAddSec").addEventListener("click", () => { $("#abSecs").insertAdjacentHTML("beforeend", abRow("sec")); $("#abSecs").lastElementChild.querySelector("input").focus(); });
+  $("#abAddFaq").addEventListener("click", () => { $("#abFaqs").insertAdjacentHTML("beforeend", abRow("faq")); $("#abFaqs").lastElementChild.querySelector("input").focus(); });
+  abForm.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ab]"); if (!b) return;
+    const it = b.closest(".ab__item");
+    if (b.dataset.ab === "del") it.remove();
+    else if (b.dataset.ab === "up" && it.previousElementSibling) it.parentNode.insertBefore(it, it.previousElementSibling);
+    else if (b.dataset.ab === "down" && it.nextElementSibling) it.parentNode.insertBefore(it.nextElementSibling, it);
+  });
+  abForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const val = (it, f) => it.querySelector(`[data-f="${f}"]`).value.trim();
+    const data = {
+      title: abForm.title.value.trim(), lead: abForm.lead.value.trim(),
+      sections: $$("#abSecs .ab__item").map((it) => ({ h: val(it, "h"), p: val(it, "p") })).filter((x) => x.h || x.p),
+      faq: $$("#abFaqs .ab__item").map((it) => ({ q: val(it, "q"), a: val(it, "a") })).filter((x) => x.q && x.a)
+    };
+    if (!data.title) { toast("Başlık boş olamaz"); abForm.title.focus(); return; }
+    if (await save({ about: { lang: abLang, data } })) renderAboutForm();
+  });
+  $("#aboutReset").addEventListener("click", async () => {
+    if (!confirm("Bu dildeki metniniz silinip hazır metne dönülsün mü?")) return;
+    if (await save({ about: { lang: abLang, reset: true } })) renderAboutForm();
+  });
+
   // ================= İÇERİK KAYDETME =================
   async function loadContent() {
     const r = await api("content");

@@ -1600,3 +1600,13 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 .brides-slide:hover img { transform: none !important; }
 .brides-slide img { clip-path: inset(0 round 13px); }
 @media (max-width: 760px) { .brides-slide img { clip-path: inset(0 round 11px); } }
+
+/* Hakkımızda penceresi */
+.about-modal { width: min(860px, calc(100% - 24px)); }
+.about-modal__brand img { display: block; height: 38px; width: auto; }
+.about-modal .modal__body { padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 56px) 40px; }
+.about-modal .about__title { font-size: clamp(30px, 3.6vw, 44px); }
+.about-modal .about__sec h3, .about-modal .about__faq h3 { font-size: clamp(19px, 1.8vw, 22px); font-weight: 500; margin: 0 0 10px; }
+@media (max-width: 760px) { .about-modal { width: 100%; } }
+.about-modal .modal__head { justify-content: space-between; }
+.about-modal__brand { flex: 1; }

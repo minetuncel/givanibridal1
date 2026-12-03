@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Givani Bridal — Tasarım Gelinlikler</title>
-  <meta name="description" content="Givani Bridal tasarım gelinlik koleksiyonu.">
+  <title>Givani Bridal — Tasarım Gelinlik ve Özel Dikim | Fatih, İstanbul</title>
+  <meta name="description" content="Tasarımcı Nimet Öztürk'ün İstanbul Fatih'teki atölyesi: prenses, balık, A kesim ve sade gelinlik modelleri, özel dikim gelinlik, prova ve tadilat. Randevuyla gelinlik deneme.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Questrial&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/about.css">
 </head>
 <body>
 <script>document.documentElement.classList.add("js")</script>
@@ -86,6 +87,7 @@
     <a href="#" class="logo" aria-label="Givani Bridal"><img class="logo__img" src="/assets/brand/givani-black.png" alt="Givani" width="499" height="221"></a>
 
     <nav class="nav">
+      <a href="/hakkimizda" data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r=".6" fill="currentColor"/></svg><span data-i18n="nav.about">Hakkımızda</span></a>
       <a href="#koleksiyon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2a1.9 1.9 0 1 1 1.9-1.9"/><path d="M12 6.2v1.6L3.6 14.2a1.3 1.3 0 0 0 .8 2.3h15.2a1.3 1.3 0 0 0 .8-2.3L12 7.8"/></svg><span data-i18n="nav.collection">Koleksiyon</span></a>
       <a href="#yeni-sezon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span data-i18n="nav.newSeason">Yeni Sezon</span></a>
       <a href="#atolye"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="6.5" cy="6.5" r="2.5"/><path d="M8.6 8l11.4 9M8.6 16l11.4-9"/></svg><span data-i18n="nav.atelier">Atölye</span></a>
@@ -108,6 +110,7 @@
 <aside class="drawer" id="drawer" aria-hidden="true">
   <button class="icon-btn drawer__close" aria-label="Kapat" data-i18n-aria="ui.close" id="menuClose"><svg><use href="#i-close"/></svg></button>
   <nav class="drawer__nav">
+    <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
     <a href="#koleksiyon" data-i18n="nav.collection">Koleksiyon</a>
     <a href="#yeni-sezon" data-i18n="nav.newSeason">Yeni Sezon</a>
     <a href="#atolye" data-i18n="nav.atelier">Atölye</a>
@@ -197,6 +200,15 @@
       <a href="#randevu" class="btn btn--outline" data-book="prova" data-close data-i18n="split.cta">Randevu Al</a>
     </div>
   </div>
+</div>
+
+<!-- Hakkımızda -->
+<div class="modal about-modal" id="panel-about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+  <div class="modal__head">
+    <span class="about-modal__brand"><img src="/assets/brand/givani-black.png" alt="Givani" width="499" height="221"></span>
+    <button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="modal__body"><div class="about" id="aboutBody"></div></div>
 </div>
 
 <!-- İş başvuru formu -->
@@ -461,6 +473,7 @@
     <div class="footer__col">
       <h4 data-i18n="footer.help">Yardım</h4>
       <a href="#beden-rehberi" data-open="size" data-i18n="footer.size">Beden Rehberi</a>
+      <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
       <a href="#is-basvurusu" data-open="job" data-i18n="job.footer">İş Başvurusu</a>
     </div>
     <div class="footer__col">
@@ -491,6 +504,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/products.js"></script>
 <script src="js/defile.js"></script>
+<script src="js/about.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
