@@ -70,8 +70,8 @@ module.exports = async (req, res) => {
 </head>
 <body class="about-page">
   <header class="ap-head">
+    <a class="ap-back" href="/" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M10.5 5.5L4 12l6.5 6.5"/></svg><span>Geri dön</span></a>
     <a href="/" class="ap-logo" aria-label="Givani Bridal"><img src="/assets/brand/givani-black.png" alt="Givani" width="499" height="221"></a>
-    <a href="/" class="ap-home">${esc(L.home)}</a>
   </header>
   <main class="about">
     <article class="about__article">
@@ -90,6 +90,13 @@ module.exports = async (req, res) => {
       </section>
     </article>
   </main>
+  <script>
+// Siteden gelindiyse tarayıcının geri adımıyla dönülür; sayfa kaldığınız yerden açılır
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-back]"); if (!a) return;
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+});
+</script>
 </body>
 </html>`;
   res.statusCode = 200;

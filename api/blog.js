@@ -37,10 +37,18 @@ const page = ({ title, desc, url, body, ld, img }) => `<!DOCTYPE html>
 </head>
 <body class="about-page">
   <header class="ap-head">
+    <a class="ap-back" href="/#blog" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M10.5 5.5L4 12l6.5 6.5"/></svg><span>Geri dön</span></a>
     <a href="/" class="ap-logo" aria-label="Givani Bridal"><img src="/assets/brand/givani-black.png" alt="Givani" width="499" height="221"></a>
     <nav class="ap-nav"><a href="/blog">Blog</a><a href="/hakkimizda">Hakkımızda</a><a href="/#randevu">Randevu Al</a></nav>
   </header>
   ${body}
+  <script>
+// Siteden gelindiyse tarayıcının geri adımıyla dönülür; sayfa kaldığınız yerden açılır
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-back]"); if (!a) return;
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (err) {}
+});
+</script>
 </body>
 </html>`;
 
@@ -67,7 +75,6 @@ module.exports = async (req, res) => {
         ld: { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, inLanguage: p.lang, mainEntityOfPage: url, author: { "@type": "Organization", name: "Givani Bridal" }, publisher: { "@type": "Organization", name: "Givani Bridal", logo: { "@type": "ImageObject", url: SITE + "/assets/brand/givani-black.png" } }, image: p.image ? SITE + p.image : undefined },
         body: `<main class="bl">
     <article class="bl__wrap bl-post">
-      <a class="bl__back" href="/blog">← Blog</a>
       <time class="bl__date" datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time>
       <h1 class="bl__h1">${esc(p.title)}</h1>
       ${p.excerpt ? `<p class="bl__lead">${esc(p.excerpt)}</p>` : ""}

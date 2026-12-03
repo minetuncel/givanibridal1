@@ -1005,8 +1005,22 @@
       if (Array.isArray(c.blog)) BLOG = c.blog;
       cleanSaved();
       applyLang();
+      restoreScroll();
     })
-    .catch(() => {});
+    .catch(restoreScroll);
+
+  // Blog / Hakkımızda sayfasından "Geri dön" ile gelindiğinde tam kaldığı yere döner
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("gv_scroll", String(Math.round(scrollY))); } catch {} });
+  function restoreScroll() {
+    let y = null;
+    try {
+      const nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type === "back_forward") y = Number(sessionStorage.getItem("gv_scroll"));
+    } catch {}
+    if (y == null || isNaN(y)) return;
+    $$(".rv").forEach((el) => el.classList.add("in"));
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: "instant" })));
+  }
 
   // Ziyaret kaydı ve "şu an sitede" sayacı
   track("pv", { d: device(), l: lang, r: document.referrer, p: location.pathname });
