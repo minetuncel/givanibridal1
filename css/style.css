@@ -1760,3 +1760,26 @@ body::before {
   .blog-sec .blog-rail .bl-card { flex-basis: 78%; }
   .blog-sec__tools .brides-sec__btn { display: none; }
 }
+
+/* Kaydırma okları her bölümde şeridin altında, ortada */
+.rail-nav { display: flex !important; justify-content: center; gap: 10px; margin-top: 18px; }
+.rail-nav .brides-sec__btn { display: grid !important; width: 46px; height: 46px; background: rgba(255,255,255,.6); }
+#blog.is-static .rail-nav { display: none !important; }
+.blog-sec__tools .btn { margin-inline-end: 0; }
+
+/* ---------- Tümünü gör: başlık sağında buton, galeri tek sayfada ---------- */
+.brides-sec__head .brides-sec__all { flex: none; }
+#panel-gal { background: var(--bg, #efeff0); }
+#panel-gal .gallery__head { background: rgba(239,239,240,.86); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom-color: rgba(0,0,0,.06); }
+.gal-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: clamp(18px, 2.6vw, 34px); }
+.gal-item { display: block; width: 100%; cursor: zoom-in; }
+.gal-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gal-item.is-placeholder { cursor: default; }
+.gal-item.is-placeholder .shot { height: 100%; border-radius: 13px; }
+@media (max-width: 760px) {
+  .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .gal-grid .brides-slide { padding: 5px; border-radius: 14px; }
+  .gal-grid .brides-slide img, .gal-grid .brides-slide::after, .gal-item.is-placeholder .shot { border-radius: 10px; }
+  .gal-grid .brides-slide::after { inset: 5px; }
+  .gal-grid .brides-slide img { clip-path: inset(0 round 10px); }
+}

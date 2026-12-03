@@ -481,6 +481,7 @@
   };
   $("#blogGrid").addEventListener("scroll", () => { clearTimeout(blogArrows.t); blogArrows.t = setTimeout(blogArrows, 80); }, { passive: true });
   addEventListener("resize", blogArrows);
+  if ("ResizeObserver" in window) new ResizeObserver(() => blogArrows()).observe($("#blogGrid"));
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-post]"); if (!a) return;
     const p = BLOG.find((x) => x.slug === a.dataset.post); if (!p) return;
@@ -777,6 +778,32 @@
     list: () => IMGS, alt: (i) => t("nav.show") + " — " + (i + 1),
     gowns: ["g-ball", "g-mermaid", "g-aline", "g-sheath", "g-off", "g-sleeve"]
   });
+  // ---- Tümünü gör: seçilen bölümün bütün fotoğrafları tek sayfada, aşağı doğru ----
+  const GALS = {
+    brides: { title: () => t("brides.title"), list: () => BRIDES, alt: (i) => t("brides.alt", { i: i + 1 }), gowns: ["g-off", "g-aline", "g-sleeve", "g-ball", "g-mermaid", "g-sheath"] },
+    show: { title: () => t("nav.show"), list: () => IMGS, alt: (i) => t("nav.show") + " — " + (i + 1), gowns: ["g-ball", "g-mermaid", "g-aline", "g-sheath", "g-off", "g-sleeve"] }
+  };
+  let galKind = "brides";
+  const renderGal = () => {
+    const G = GALS[galKind], items = G.list();
+    $("#galTitle").textContent = G.title();
+    $("#galGrid").innerHTML = items.length
+      ? items.map((im, i) => `<button class="brides-slide gal-item" type="button" data-view="${i}"><img src="${esc(im.src)}" alt="${esc(im.alt || G.alt(i))}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async"></button>`).join("")
+      : G.gowns.map((id) => `<div class="brides-slide gal-item is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gal]");
+    if (!b) return;
+    galKind = b.dataset.gal; renderGal();
+    openLayer("gal"); ev(galKind === "show" ? "gallery_open" : "brides_open");
+    $("#panel-gal").scrollTop = 0;
+  });
+  $("#galGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]");
+    if (!b) return;
+    const G = GALS[galKind];
+    openViewer(+b.dataset.view, G.list(), G.alt, "gallery_photo");
+  });
   $("#viewerPrev").addEventListener("click", () => step(document.dir === "rtl" ? 1 : -1));
   $("#viewerNext").addEventListener("click", () => step(document.dir === "rtl" ? -1 : 1));
   $("#viewerClose").addEventListener("click", closeViewer);
@@ -961,6 +988,7 @@
     renderSizes();
     renderShowSection();
     renderBrides();
+    if (!$("#panel-gal").hidden) renderGal();
     renderHours();
     renderReviews();
     applySettings();
