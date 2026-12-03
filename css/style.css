@@ -441,7 +441,6 @@ html.has-intro #intro[hidden] { display: grid !important; }
 
 /* ---------- Givani Gelinleri ---------- */
 /* Defile bloğuyla aynı yapı; Defile'nin hemen üstünde olduğu için aradaki boşluk biraz daraltılır */
-.brides + .show { margin-top: clamp(28px, 4vw, 56px); }
 
 /* ---------- Defile ---------- */
 .show { position: relative; }
@@ -1433,3 +1432,39 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 
 /* Dil seçimi yalnızca giriş ekranında; ana sayfa üst menüsünde ve telefon menüsünde gösterilmez */
 .header .lang, .drawer__langs { display: none !important; }
+
+/* ---------- Givani Gelinleri: sayfada dönen fotoğraf şeridi ---------- */
+.brides-sec { padding: clamp(56px, 8vw, 112px) 0 clamp(24px, 4vw, 48px); }
+.brides-sec__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 3vw, 32px); }
+.brides-sec__head .title { margin: 0; }
+.brides-sec__nav { display: flex; gap: 8px; }
+.brides-sec__btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; transition: border-color .2s, background .2s; }
+.brides-sec__btn:hover { border-color: var(--ink); }
+.brides-sec__btn svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#bridesPrev svg { transform: scaleX(-1); }
+[dir="rtl"] #bridesPrev svg { transform: none; }
+[dir="rtl"] #bridesNext svg { transform: scaleX(-1); }
+.brides-rail {
+  display: flex; gap: clamp(12px, 1.6vw, 20px);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 4px max(var(--pad), calc((100% - 1480px) / 2)) 12px;
+  scroll-padding-inline: max(var(--pad), calc((100% - 1480px) / 2));
+}
+.brides-rail::-webkit-scrollbar { display: none; }
+.brides-slide {
+  flex: 0 0 clamp(220px, 23vw, 340px); margin: 0;
+  aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: var(--studio);
+  scroll-snap-align: start;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 30px rgba(0,0,0,.07);
+}
+.brides-slide img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; user-select: none; transition: transform 1.2s var(--ease); }
+.brides-slide:hover img { transform: scale(1.03); }
+.brides-slide.is-placeholder { opacity: .6; box-shadow: none; }
+.brides-slide.is-placeholder .shot { height: 100%; }
+.brides-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.brides-dots span { width: 6px; height: 6px; border-radius: 50%; background: #cfcfcf; transition: background .3s, transform .3s; }
+.brides-dots span.on { background: var(--ink); transform: scale(1.3); }
+@media (max-width: 760px) {
+  .brides-sec__nav { display: none; }
+  .brides-slide { flex-basis: 72vw; border-radius: 14px; }
+}

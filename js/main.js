@@ -210,7 +210,7 @@
     lastFocus?.focus?.({ preventScroll: true });
   };
 
-  const LAYER_EVENTS = { show: "gallery_open", brides: "brides_open", size: "size_guide_open", job: "job_open" };
+  const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open" };
   const openLayer = (name) => {
     const prev = document.activeElement;
     closeAll();
@@ -226,7 +226,6 @@
     if (!panel) return;
     if (LAYER_EVENTS[name]) ev(LAYER_EVENTS[name]);
     if (name === "show") renderGallery();
-    if (name === "brides") renderBridesGallery();
     if (!panel.classList.contains("gallery")) backdrop.hidden = false;
     panel.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("is-open")));
@@ -635,38 +634,69 @@
   });
 
   // ================= GİVANİ GELİNLERİ =================
-  // Defile gibi: ana sayfada kapak, tıklayınca galeri açılır; ilk fotoğraf kapakta silik görünür
+  // Fotoğraflar sayfada bir şerit halinde, sırayla kendiliğinden kayar; elle de kaydırılabilir
   const brideAlt = (i) => t("brides.alt", { i: i + 1 });
-  const bCover = $("#bridesCover");
-  const bCoverDefault = bCover.innerHTML;
+  const bRail = $("#bridesRail"), bDots = $("#bridesDots");
+  let bKey = null, bIdx = 0, bTimer = null, bPaused = false, bVisible = false;
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderBrides = () => {
-    const cv = BRIDES[0]?.src;
-    if (cv) {
-      const img = bCover.querySelector("img");
-      if (!img || img.getAttribute("src") !== cv) bCover.innerHTML = `<img class="show__bgimg" src="${esc(cv)}" alt="" loading="lazy" decoding="async">`;
-      bCover.classList.add("has-media");
-    } else if (bCover.classList.contains("has-media")) {
-      bCover.innerHTML = bCoverDefault;
-      bCover.classList.remove("has-media");
-    }
-  };
-  const renderBridesGallery = () => {
-    const g = $("#bridesGrid");
-    $("#bridesEmpty").hidden = BRIDES.length > 0;
+    const key = BRIDES.map((im) => im.src).join("|") || "empty";
+    if (key === bKey) { bRail.querySelectorAll("img").forEach((im, i) => { im.alt = BRIDES[i]?.alt || brideAlt(i); }); return; }
+    bKey = key;
     if (!BRIDES.length) {
       const gs = ["g-off", "g-aline", "g-sleeve", "g-ball", "g-mermaid", "g-sheath"];
-      g.innerHTML = gs.map((id) => `<div class="gallery__item is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
-      return;
+      bRail.innerHTML = gs.map((id) => `<div class="brides-slide is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
+    } else {
+      bRail.innerHTML = BRIDES.map((im, i) => `<figure class="brides-slide"><img src="${esc(im.src)}" alt="${esc(im.alt || brideAlt(i))}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false"></figure>`).join("");
     }
-    g.innerHTML = BRIDES.map((im, i) => `
-      <button class="gallery__item" data-bride="${i}">
-        <img src="${esc(im.src)}" alt="${esc(im.alt || brideAlt(i))}" loading="lazy">
-      </button>`).join("");
+    bIdx = 0; bRail.scrollLeft = 0;
+    requestAnimationFrame(renderDots);
   };
-  $("#bridesGrid").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-bride]");
-    if (b) openViewer(+b.dataset.bride, BRIDES, brideAlt, "brides_photo");
-  });
+  // Nokta sayısı, ekranda kaç fotoğraf sığdığına göre (sona gelince başa döner)
+  const renderDots = () => { bDots.innerHTML = Array.from({ length: lastStart() + 1 }, () => "<span></span>").join(""); markDot(); };
+  addEventListener("resize", () => { clearTimeout(renderDots.t); renderDots.t = setTimeout(renderDots, 200); });
+  const slides = () => [...bRail.children];
+  const markDot = () => [...bDots.children].forEach((d, i) => d.classList.toggle("on", i === bIdx));
+  const lastStart = () => {
+    // Şeridin sonuna gelince son tam görünen slayt
+    const s = slides(), max = bRail.scrollWidth - bRail.clientWidth;
+    let k = s.length - 1;
+    while (k > 0 && Math.abs(s[k].offsetLeft - s[0].offsetLeft) > max + 2) k--;
+    return k;
+  };
+  const goBride = (i, smooth = true) => {
+    const s = slides(); if (!s.length) return;
+    const last = lastStart();
+    bIdx = i > last ? 0 : i < 0 ? last : i;
+    const x = s[bIdx].offsetLeft - s[0].offsetLeft;
+    bRail.scrollTo({ left: document.dir === "rtl" ? -x : x, behavior: smooth && !reduceMotion() ? "smooth" : "instant" });
+    markDot();
+  };
+  const tick = () => { if (!bPaused && bVisible && !document.hidden) goBride(bIdx + 1); };
+  const startAuto = () => { clearInterval(bTimer); if (!reduceMotion()) bTimer = setInterval(tick, 3500); };
+  $("#bridesNext").addEventListener("click", () => { goBride(bIdx + (document.dir === "rtl" ? -1 : 1)); startAuto(); });
+  $("#bridesPrev").addEventListener("click", () => { goBride(bIdx + (document.dir === "rtl" ? 1 : -1)); startAuto(); });
+  // Üzerine gelince ya da dokununca durur, bırakınca devam eder
+  bRail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bPaused = true; });
+  bRail.addEventListener("pointerleave", () => { bPaused = false; });
+  bRail.addEventListener("touchstart", () => { bPaused = true; }, { passive: true });
+  bRail.addEventListener("touchend", () => { setTimeout(() => { bPaused = false; }, 2500); }, { passive: true });
+  // Elle kaydırıldığında hangi fotoğrafta olunduğunu güncelle
+  let bScrollT;
+  bRail.addEventListener("scroll", () => {
+    clearTimeout(bScrollT);
+    bScrollT = setTimeout(() => {
+      const s = slides(); if (!s.length) return;
+      const x = Math.abs(bRail.scrollLeft);
+      let best = 0, bd = Infinity;
+      s.forEach((el, i) => { const dd = Math.abs(el.offsetLeft - s[0].offsetLeft - x); if (dd < bd) { bd = dd; best = i; } });
+      bIdx = Math.min(best, lastStart()); markDot();
+    }, 120);
+  }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => { bVisible = en.isIntersecting; }, { threshold: 0.25 }).observe(bRail);
+  } else bVisible = true;
+  startAuto();
   $("#viewerPrev").addEventListener("click", () => step(document.dir === "rtl" ? 1 : -1));
   $("#viewerNext").addEventListener("click", () => step(document.dir === "rtl" ? -1 : 1));
   $("#viewerClose").addEventListener("click", closeViewer);
@@ -726,7 +756,6 @@
   vTrack.addEventListener("pointerup", endDrag);
   vTrack.addEventListener("pointercancel", endDrag);
   if (location.hash === "#defile-galeri") setTimeout(() => openLayer("show"), 0);
-  if (location.hash === "#gelinler-galeri") setTimeout(() => openLayer("brides"), 0);
 
   // Ana sayfa üst alanındaki arka plan videosu: görünmüyorsa durur, hareket azaltma tercihinde oynamaz
   const heroVid = $(".hero__video");
@@ -854,7 +883,6 @@
     renderReviews();
     applySettings();
     if (!$("#panel-show").hidden) renderGallery();
-    if (!$("#panel-brides").hidden) renderBridesGallery();
     refresh();
   };
 
