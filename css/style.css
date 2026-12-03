@@ -1490,3 +1490,8 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
   .header__actions .icon-btn:hover { opacity: 1; background: none; }
   .header__actions .icon-btn svg { width: 19px; height: 19px; }
 }
+
+.rail-prev svg { transform: scaleX(-1); }
+[dir="rtl"] .rail-prev svg { transform: none; }
+[dir="rtl"] .rail-next svg { transform: scaleX(-1); }
+#defile.brides-sec { padding-top: clamp(32px, 5vw, 72px); }

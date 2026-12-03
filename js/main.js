@@ -225,7 +225,6 @@
     const panel = $("#panel-" + name);
     if (!panel) return;
     if (LAYER_EVENTS[name]) ev(LAYER_EVENTS[name]);
-    if (name === "show") renderGallery();
     if (!panel.classList.contains("gallery")) backdrop.hidden = false;
     panel.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add("is-open")));
@@ -539,55 +538,6 @@
   // ================= DEFİLE =================
   const viewer = $("#viewer"), vTrack = $("#viewerTrack"), vDots = $("#viewerDots");
   let vIndex = 0;
-  const cover = $("#showCover");
-  const coverDefault = cover.innerHTML;
-
-  const showTitle = () => t("show.title", { year: SHOW.year });
-
-  const renderShowSection = () => {
-    $("#showTitle").textContent = showTitle();
-    $("#galleryTitle").textContent = showTitle();
-    // Kapakta seçilen defile fotoğrafı silik ve arka plana karışmış şekilde gösterilir
-    const cv = SHOW.cover;
-    if (cv) {
-      const img = cover.querySelector("img");
-      if (!img || img.getAttribute("src") !== cv) {
-        cover.innerHTML = `<img class="show__bgimg" src="${esc(cv)}" alt="" loading="lazy" decoding="async">`;
-      }
-      cover.classList.add("has-media");
-    } else if (cover.classList.contains("has-media")) {
-      cover.innerHTML = coverDefault;
-      cover.classList.remove("has-media");
-    }
-  };
-
-  // Galeri açıldığında arka planda silik defile videosu oynar, kapanınca durur
-  const galPanel = $("#panel-show"), galVid = galPanel.querySelector(".gallery__bg video");
-  const syncGalleryVideo = () => {
-    if (!galVid) return;
-    const src = SHOW.video;
-    if (!src) { galVid.parentElement.hidden = true; galVid.pause(); return; }
-    galVid.parentElement.hidden = false;
-    if (galVid.getAttribute("src") !== src) { galVid.src = src; if (SHOW.poster) galVid.poster = SHOW.poster; }
-    if (galPanel.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) galVid.pause();
-    else galVid.play().catch(() => {});
-  };
-  new MutationObserver(syncGalleryVideo).observe(galPanel, { attributes: true, attributeFilter: ["hidden"] });
-
-  const renderGallery = () => {
-    const g = $("#galleryGrid");
-    $("#galleryEmpty").hidden = IMGS.length > 0;
-    if (!IMGS.length) {
-      const gs = ["g-ball", "g-mermaid", "g-aline", "g-sheath", "g-off", "g-sleeve"];
-      g.innerHTML = gs.map((id) => `<div class="gallery__item is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
-      return;
-    }
-    g.innerHTML = IMGS.map((im, i) => `
-      <button class="gallery__item" data-view="${i}">
-        <img src="${esc(im.src)}" alt="${esc(im.alt || t("show.alt", { year: SHOW.year, i: i + 1 }))}" loading="lazy">
-      </button>`).join("");
-  };
-
   // Instagram gibi: fotoğraflar parmakla/trackpad ile yana kayar, yerine oturur
   // Büyük görünüm hem defile galerisi hem Givani Gelinleri için kullanılır
   let vKey = "", vObs = null, VLIST = IMGS, vAlt = (i) => t("show.alt", { year: SHOW.year, i: i + 1 }), vOpener = null;
@@ -628,75 +578,72 @@
     vOpener?.focus?.({ preventScroll: true });
   }
 
-  $("#galleryGrid").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-view]");
-    if (b) openViewer(+b.dataset.view);
-  });
 
-  // ================= GİVANİ GELİNLERİ =================
+  // ================= FOTOĞRAF ŞERİTLERİ (Givani Gelinleri, Defile) =================
   // Fotoğraflar sayfada bir şerit halinde, sırayla kendiliğinden kayar; elle de kaydırılabilir
-  const brideAlt = (i) => t("brides.alt", { i: i + 1 });
-  const bRail = $("#bridesRail"), bDots = $("#bridesDots");
-  let bKey = null, bIdx = 0, bTimer = null, bPaused = false, bVisible = false;
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderBrides = () => {
-    const key = BRIDES.map((im) => im.src).join("|") || "empty";
-    if (key === bKey) { bRail.querySelectorAll("img").forEach((im, i) => { im.alt = BRIDES[i]?.alt || brideAlt(i); }); return; }
-    bKey = key;
-    if (!BRIDES.length) {
-      const gs = ["g-off", "g-aline", "g-sleeve", "g-ball", "g-mermaid", "g-sheath"];
-      bRail.innerHTML = gs.map((id) => `<div class="brides-slide is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
-    } else {
-      bRail.innerHTML = BRIDES.map((im, i) => `<figure class="brides-slide"><img src="${esc(im.src)}" alt="${esc(im.alt || brideAlt(i))}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false"></figure>`).join("");
-    }
-    bIdx = 0; bRail.scrollLeft = 0;
-    requestAnimationFrame(renderDots);
-  };
-  // Nokta sayısı, ekranda kaç fotoğraf sığdığına göre (sona gelince başa döner)
-  const renderDots = () => { bDots.innerHTML = Array.from({ length: lastStart() + 1 }, () => "<span></span>").join(""); markDot(); };
-  addEventListener("resize", () => { clearTimeout(renderDots.t); renderDots.t = setTimeout(renderDots, 200); });
-  const slides = () => [...bRail.children];
-  const markDot = () => [...bDots.children].forEach((d, i) => d.classList.toggle("on", i === bIdx));
-  const lastStart = () => {
-    // Şeridin sonuna gelince son tam görünen slayt
-    const s = slides(), max = bRail.scrollWidth - bRail.clientWidth;
-    let k = s.length - 1;
-    while (k > 0 && Math.abs(s[k].offsetLeft - s[0].offsetLeft) > max + 2) k--;
-    return k;
-  };
-  const goBride = (i, smooth = true) => {
-    const s = slides(); if (!s.length) return;
-    const last = lastStart();
-    bIdx = i > last ? 0 : i < 0 ? last : i;
-    const x = s[bIdx].offsetLeft - s[0].offsetLeft;
-    bRail.scrollTo({ left: document.dir === "rtl" ? -x : x, behavior: smooth && !reduceMotion() ? "smooth" : "instant" });
-    markDot();
-  };
-  const tick = () => { if (!bPaused && bVisible && !document.hidden) goBride(bIdx + 1); };
-  const startAuto = () => { clearInterval(bTimer); if (!reduceMotion()) bTimer = setInterval(tick, 3500); };
-  $("#bridesNext").addEventListener("click", () => { goBride(bIdx + (document.dir === "rtl" ? -1 : 1)); startAuto(); });
-  $("#bridesPrev").addEventListener("click", () => { goBride(bIdx + (document.dir === "rtl" ? 1 : -1)); startAuto(); });
-  // Üzerine gelince ya da dokununca durur, bırakınca devam eder
-  bRail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") bPaused = true; });
-  bRail.addEventListener("pointerleave", () => { bPaused = false; });
-  bRail.addEventListener("touchstart", () => { bPaused = true; }, { passive: true });
-  bRail.addEventListener("touchend", () => { setTimeout(() => { bPaused = false; }, 2500); }, { passive: true });
-  // Elle kaydırıldığında hangi fotoğrafta olunduğunu güncelle
-  let bScrollT;
-  bRail.addEventListener("scroll", () => {
-    clearTimeout(bScrollT);
-    bScrollT = setTimeout(() => {
+  function makeRail({ rail, dots, prev, next, list, alt, gowns }) {
+    let key = null, idx = 0, timer = null, paused = false, visible = false, scrollT, dotsT;
+    const slides = () => [...rail.children];
+    const markDot = () => [...dots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
+    const lastStart = () => {
+      const s = slides(), max = rail.scrollWidth - rail.clientWidth;
+      let k = s.length - 1;
+      while (k > 0 && Math.abs(s[k].offsetLeft - s[0].offsetLeft) > max + 2) k--;
+      return k;
+    };
+    const renderDots = () => { dots.innerHTML = Array.from({ length: lastStart() + 1 }, () => "<span></span>").join(""); markDot(); };
+    const render = () => {
+      const items = list();
+      const k = items.map((im) => im.src).join("|") || "empty";
+      if (k === key) { rail.querySelectorAll("img").forEach((im, i) => { im.alt = items[i]?.alt || alt(i); }); return; }
+      key = k;
+      rail.innerHTML = items.length
+        ? items.map((im, i) => `<figure class="brides-slide"><img src="${esc(im.src)}" alt="${esc(im.alt || alt(i))}" loading="${i < 4 ? "eager" : "lazy"}" decoding="async" draggable="false"></figure>`).join("")
+        : gowns.map((id) => `<div class="brides-slide is-placeholder"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${id}"/></svg></div></div>`).join("");
+      idx = 0; rail.scrollLeft = 0;
+      requestAnimationFrame(renderDots);
+    };
+    const go = (i, smooth = true) => {
       const s = slides(); if (!s.length) return;
-      const x = Math.abs(bRail.scrollLeft);
-      let best = 0, bd = Infinity;
-      s.forEach((el, i) => { const dd = Math.abs(el.offsetLeft - s[0].offsetLeft - x); if (dd < bd) { bd = dd; best = i; } });
-      bIdx = Math.min(best, lastStart()); markDot();
-    }, 120);
-  }, { passive: true });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([en]) => { bVisible = en.isIntersecting; }, { threshold: 0.25 }).observe(bRail);
-  } else bVisible = true;
-  startAuto();
+      const last = lastStart();
+      idx = i > last ? 0 : i < 0 ? last : i;
+      const x = Math.abs(s[idx].offsetLeft - s[0].offsetLeft);
+      rail.scrollTo({ left: document.dir === "rtl" ? -x : x, behavior: smooth && !reduceMotion() ? "smooth" : "instant" });
+      markDot();
+    };
+    const start = () => { clearInterval(timer); if (!reduceMotion()) timer = setInterval(() => { if (!paused && visible && !document.hidden && !(matchMedia("(hover: hover)").matches && rail.matches(":hover"))) go(idx + 1); }, 3500); };
+    next.addEventListener("click", () => { go(idx + 1); start(); });
+    prev.addEventListener("click", () => { go(idx - 1); start(); });
+    // Üzerine gelince ya da dokununca durur, bırakınca devam eder
+    rail.addEventListener("touchstart", () => { paused = true; }, { passive: true });
+    rail.addEventListener("touchend", () => { setTimeout(() => { paused = false; }, 2500); }, { passive: true });
+    rail.addEventListener("scroll", () => {
+      clearTimeout(scrollT);
+      scrollT = setTimeout(() => {
+        const s = slides(); if (!s.length) return;
+        const x = Math.abs(rail.scrollLeft);
+        let best = 0, bd = Infinity;
+        s.forEach((el, i) => { const d = Math.abs(Math.abs(el.offsetLeft - s[0].offsetLeft) - x); if (d < bd) { bd = d; best = i; } });
+        idx = Math.min(best, lastStart()); markDot();
+      }, 120);
+    }, { passive: true });
+    addEventListener("resize", () => { clearTimeout(dotsT); dotsT = setTimeout(renderDots, 200); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.25 }).observe(rail);
+    else visible = true;
+    start();
+    return render;
+  }
+  const renderBrides = makeRail({
+    rail: $("#bridesRail"), dots: $("#bridesDots"), prev: $("#bridesPrev"), next: $("#bridesNext"),
+    list: () => BRIDES, alt: (i) => t("brides.alt", { i: i + 1 }),
+    gowns: ["g-off", "g-aline", "g-sleeve", "g-ball", "g-mermaid", "g-sheath"]
+  });
+  const renderShowSection = makeRail({
+    rail: $("#showRail"), dots: $("#showDots"), prev: $("#showPrev"), next: $("#showNext"),
+    list: () => IMGS, alt: (i) => t("nav.show") + " — " + (i + 1),
+    gowns: ["g-ball", "g-mermaid", "g-aline", "g-sheath", "g-off", "g-sleeve"]
+  });
   $("#viewerPrev").addEventListener("click", () => step(document.dir === "rtl" ? 1 : -1));
   $("#viewerNext").addEventListener("click", () => step(document.dir === "rtl" ? -1 : 1));
   $("#viewerClose").addEventListener("click", closeViewer);
@@ -755,7 +702,6 @@
   };
   vTrack.addEventListener("pointerup", endDrag);
   vTrack.addEventListener("pointercancel", endDrag);
-  if (location.hash === "#defile-galeri") setTimeout(() => openLayer("show"), 0);
 
   // Ana sayfa üst alanındaki arka plan videosu: görünmüyorsa durur, hareket azaltma tercihinde oynamaz
   const heroVid = $(".hero__video");
@@ -882,7 +828,6 @@
     renderHours();
     renderReviews();
     applySettings();
-    if (!$("#panel-show").hidden) renderGallery();
     refresh();
   };
 
@@ -894,15 +839,6 @@
     closeLangMenu();
     applyLang();
     if (changed) ev("lang_change");
-  }
-
-  // Video görünür değilken durdurulur (pil ve veri tasarrufu)
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => entries.forEach((en) => {
-      const v = en.target.querySelector("video");
-      if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (en.isIntersecting) v.play().catch(() => {}); else v.pause();
-    }), { threshold: 0.15 }).observe(cover);
   }
 
   // ================= BÖLÜM GÖRÜNTÜLEME =================
