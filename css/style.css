@@ -1495,3 +1495,63 @@ html.js .rv--scale { transform: translateY(28px) scale(.985); }
 [dir="rtl"] .rail-prev svg { transform: none; }
 [dir="rtl"] .rail-next svg { transform: scaleX(-1); }
 #defile.brides-sec { padding-top: clamp(32px, 5vw, 72px); }
+
+/* ---------- Giriş ekranı: yumuşak, lüks ---------- */
+.intro {
+  background:
+    radial-gradient(120% 90% at 50% 42%, #ffffff 0%, #f6f6f7 38%, #e9e9eb 72%, #dcdcdf 100%);
+  transition: opacity 1.2s cubic-bezier(.22,.61,.36,1), transform 1.4s cubic-bezier(.22,.61,.36,1), filter 1.2s ease, visibility 1.4s;
+}
+/* Çokgen desen çok silik, yumuşak bir doku olarak kalır */
+.intro__facets { opacity: .28; filter: blur(1.5px); transform: scale(1.04); }
+/* İnce, yavaş nefes alan bir ışık halesi */
+.intro::before {
+  content: ""; position: absolute; left: 50%; top: 44%; width: min(1100px, 120vw); aspect-ratio: 1; z-index: -1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.4) 35%, rgba(255,255,255,0) 65%);
+  animation: introGlow 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes introGlow { from { opacity: .65; transform: translate(-50%, -50%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+.intro.is-leaving { opacity: 0; transform: scale(1.03); filter: blur(6px); }
+
+/* Logo paneli: derin siyah, kadife gibi yumuşak gölge ve ince gümüş kenar */
+.sign {
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #1f1f21 0%, #0b0b0c 55%, #000 100%) !important;
+  border-radius: 6px !important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.06) inset,
+    0 40px 80px -20px rgba(0,0,0,.38),
+    0 18px 36px -18px rgba(0,0,0,.3) !important;
+  transition: transform 1s cubic-bezier(.22,.61,.36,1), box-shadow 1s cubic-bezier(.22,.61,.36,1) !important;
+}
+/* Panel üzerinde arada bir geçen yumuşak ışık yansıması */
+.sign::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.07) 45%, rgba(255,255,255,.14) 50%, rgba(255,255,255,.07) 55%, transparent 100%);
+  transform: skewX(-18deg);
+  animation: signSheen 7s cubic-bezier(.45,0,.2,1) 1.8s infinite;
+  pointer-events: none;
+}
+@keyframes signSheen { 0% { left: -60%; } 38%, 100% { left: 130%; } }
+.intro__logo:hover .sign { transform: translateY(-4px) !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 50px 90px -20px rgba(0,0,0,.42), 0 22px 40px -18px rgba(0,0,0,.32) !important; }
+.sign__img { animation: signIn 1.8s cubic-bezier(.22,.61,.36,1) .25s both; }
+.sign__in { animation: signIn 1.8s cubic-bezier(.22,.61,.36,1) .55s both; letter-spacing: .7em; }
+@keyframes signIn { from { opacity: 0; filter: blur(8px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+.intro__logo { animation: introSoft 1.6s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes introSoft { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.sign__by { font-size: clamp(13px, 1.3vw, 16px); letter-spacing: .22em; color: #6b6b6f; animation: signIn 1.8s cubic-bezier(.22,.61,.36,1) .9s both; }
+/* Dil seçenekleri: küçük, aralıklı, sakin */
+.intro__langs { gap: 4px 0; animation: signIn 1.6s ease 1.1s both; }
+.intro__langs button { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #8a8a8e; padding: 8px 14px; }
+.intro__langs button { position: relative; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.intro__langs button + button::before { content: ""; position: absolute; inset-inline-start: -2px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: rgba(0,0,0,.18); }
+.intro__langs button[aria-pressed="true"] { color: #1d1d1f; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .intro::before, .sign::after { animation: none; }
+  .sign__img, .sign__in, .sign__by, .intro__langs, .intro__logo { animation: none; }
+}
+
+/* Fotoğraf şeritlerinde nokta göstergesi yok; şerit kendi kendine ilerler */
+.brides-dots { display: none !important; }
