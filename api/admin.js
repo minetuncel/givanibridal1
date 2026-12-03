@@ -1,6 +1,7 @@
 // Yönetim paneli uç noktaları (oturum gerektirir)
 const db = require("./_lib/redis");
 const U = require("./_lib/util");
+const notify = require("./_lib/notify");
 
 const CATS = ["prenses", "balik", "akesim", "sade"];
 const GOWNS = ["g-ball", "g-mermaid", "g-aline", "g-sheath", "g-sleeve", "g-off"];
@@ -274,6 +275,14 @@ module.exports = async (req, res) => {
     }
 
     // ---------- İçerik ----------
+    // ---------- WhatsApp bildirimleri ----------
+    if (a === "notify" && req.method !== "POST") return U.send(res, 200, { ok: true, ...(await notify.publicView()) });
+    if (a === "notify" && req.method === "POST") { await notify.save(await U.body(req)); return U.send(res, 200, { ok: true, ...(await notify.publicView()) }); }
+    if (a === "notify_test" && req.method === "POST") {
+      const sample = { type: "deneme", name: "Deneme Gelin", phone: "05xx xxx xx xx", date: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10), time: "14:00", model: "Örnek model", lang: "tr" };
+      const results = await notify.whatsapp("(Test mesajı)\n\n" + notify.bookingText(sample, "https://givanibridal.com"), { force: true });
+      return U.send(res, 200, { ok: results.length > 0 && results.every((r) => r.ok), results });
+    }
     if (a === "content") return U.send(res, 200, { ok: true, ...(await U.loadContent()) });
 
     if (a === "save" && req.method === "POST") {

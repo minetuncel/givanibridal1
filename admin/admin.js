@@ -816,6 +816,47 @@
     loaders.settings();
   });
 
+  // ---- WhatsApp randevu bildirimi ----
+  const nForm = $("#notifyForm"), nRows = $("#notifyRows"), nRes = $("#notifyResult");
+  const NMAX = 3;
+  const renderNotify = (c) => {
+    nForm.on.checked = !!c.on;
+    const rows = [...c.to];
+    while (rows.length < NMAX) rows.push({ phone: "", name: "" });
+    nRows.innerHTML = rows.map((r, i) => `
+      <div class="row3 notify-row">
+        <label class="field"><span>${i + 1}. numara <small>(ülke koduyla, ör. 905xxxxxxxxx)</small></span><input name="np${i}" inputmode="numeric" value="${esc(r.phone)}"></label>
+        <label class="field"><span>İsim <small>(isteğe bağlı)</small></span><input name="nn${i}" value="${esc(r.name)}"></label>
+        <label class="field"><span>API anahtarı${r.keySet ? ` <small>(kayıtlı: ••••${esc(r.keyTail)} — değiştirmek için yazın)</small>` : ""}</span><input name="nk${i}" inputmode="numeric" placeholder="${r.keySet ? "Kayıtlı" : "Bottan gelen sayı"}"></label>
+      </div>`).join("");
+  };
+  const readNotify = () => ({
+    on: nForm.on.checked,
+    to: Array.from({ length: NMAX }, (_, i) => ({ phone: nForm["np" + i].value.replace(/\D/g, ""), name: nForm["nn" + i].value.trim(), key: nForm["nk" + i].value.trim() })).filter((r) => r.phone)
+  });
+  const loadNotify = async () => { const r = await api("notify"); if (r.ok) renderNotify(r); };
+  nForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = readNotify();
+    if (d.to.some((r) => r.phone.length < 10)) return toast("Numaraları ülke koduyla yazın (ör. 905309518934)");
+    const r = await api("notify", d);
+    if (!r.ok) return toast("Kaydedilemedi");
+    renderNotify(r);
+    if (d.on && !r.on) toast("Bildirim için en az bir numara ve API anahtarı gerekli");
+    else toast(r.on ? "Kaydedildi — randevular WhatsApp'a gelecek" : "Kaydedildi — bildirimler kapalı");
+  });
+  $("#notifyTest").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; nRes.hidden = false; nRes.textContent = "Gönderiliyor…";
+    try {
+      const r = await api("notify_test", {});
+      if (!r.results?.length) nRes.textContent = "Önce numara ve API anahtarını girip Kaydet'e basın.";
+      else nRes.innerHTML = r.results.map((x) => `${x.ok ? "✓" : "✗"} +${esc(x.phone)}: ${x.ok ? "gönderildi" : "gönderilemedi"}${x.ok ? "" : ` <small>(${esc(x.info || "")})</small>`}`).join("<br>");
+    } catch {} finally { btn.disabled = false; }
+  });
+  const _ls = loaders.settings;
+  loaders.settings = async () => { await Promise.all([_ls(), loadNotify()]); };
+
   loaders.account = () => { $(".page[data-page=account] [name=user]").value = me?.user || ""; };
   $("#logout2")?.addEventListener("click", logout);
 

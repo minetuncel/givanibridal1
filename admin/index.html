@@ -336,6 +336,27 @@
         </div>
         <div class="form__foot"><button class="btn" type="submit">Kaydet</button></div>
       </form>
+
+      <form class="panel form" id="notifyForm" autocomplete="off">
+        <h3>Randevu bildirimi WhatsApp'a gelsin</h3>
+        <p class="muted">Sitede randevu alındığında tür, tarih, saat, ad soyad, telefon ve model bilgisi aşağıdaki WhatsApp numaralarına mesaj olarak gelir. Gelinle hemen yazışabilmeniz için mesajda onun WhatsApp bağlantısı da olur.</p>
+        <details class="howto">
+          <summary>Kurulum (her numara için bir kez, 2 dakika)</summary>
+          <ol>
+            <li>Bildirim almak istediğiniz telefonda <b>+34 644 71 81 99</b> numarasını rehbere kaydedin (adı önemli değil). Numara değişmişse güncel numara <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">CallMeBot sayfasında</a> yazar.</li>
+            <li>Bu kişiye WhatsApp'tan şu mesajı gönderin: <code>I allow callmebot to send me messages</code></li>
+            <li>Gelen cevapta “APIKEY” yazan sayıyı aşağıdaki <b>API anahtarı</b> alanına yazın, numaranızı ülke koduyla girin ve kaydedin.</li>
+            <li>“Test mesajı gönder” ile kontrol edin. Mesaj birkaç saniye içinde gelir.</li>
+          </ol>
+        </details>
+        <label class="check"><input type="checkbox" name="on"> Randevu bildirimlerini WhatsApp'a gönder</label>
+        <div class="notify-rows" id="notifyRows"></div>
+        <p class="muted" id="notifyResult" role="status" hidden></p>
+        <div class="form__foot">
+          <button class="btn btn--outline" type="button" id="notifyTest">Test mesajı gönder</button>
+          <button class="btn" type="submit">Kaydet</button>
+        </div>
+      </form>
     </section>
 
     <!-- HESAP -->

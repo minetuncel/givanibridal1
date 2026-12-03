@@ -1,6 +1,7 @@
 // Herkese açık uç noktalar: site içeriği, ziyaret takibi, randevu ve iletişim formu
 const db = require("./_lib/redis");
 const U = require("./_lib/util");
+const notify = require("./_lib/notify");
 
 const TTL = 400 * 86400; // istatistikler ~13 ay saklanır
 // İş başvurusu formundaki seçenekler (sitedeki form ile aynı değerler)
@@ -97,6 +98,8 @@ module.exports = async (req, res) => {
         ["HSET", "gv:bookings", item.id, JSON.stringify(item)],
         ["HINCRBY", "gv:ev:" + d, "booking_submit", 1], ["EXPIRE", "gv:ev:" + d, TTL]
       ]);
+      // Randevu detayları WhatsApp'a da bildirilir (açıksa). Hata olsa bile randevu kaydı geçerlidir.
+      await notify.whatsapp(notify.bookingText(item, "https://givanibridal.com"));
       return U.send(res, 200, { ok: true });
     }
 
