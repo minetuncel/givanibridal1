@@ -823,6 +823,17 @@
         idx = Math.min(best, lastStart()); markDot();
       }, 120);
     }, { passive: true });
+    // Fotoğrafa tıklayınca / dokununca büyük görünümde açılır (kaydırma hareketi tıklama sayılmaz)
+    let downX = null;
+    rail.addEventListener("pointerdown", (e) => { downX = e.clientX; });
+    rail.addEventListener("click", (e) => {
+      const img = e.target.closest(".brides-slide img");
+      if (!img) return;
+      if (downX != null && Math.abs(e.clientX - downX) > 8) return;
+      const i = slides().indexOf(img.closest(".brides-slide"));
+      if (i < 0) return;
+      openViewer(i, list(), alt, rail.id === "showRail" ? "gallery_photo" : "brides_photo");
+    });
     addEventListener("resize", () => { clearTimeout(dotsT); dotsT = setTimeout(renderDots, 200); });
     if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.25 }).observe(rail);
     else visible = true;

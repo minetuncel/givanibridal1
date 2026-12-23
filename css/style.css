@@ -2308,3 +2308,6 @@ main { counter-reset: sec; }
 }
 
 .services__title { margin-bottom: clamp(24px, 3vw, 40px) !important; }
+
+/* Gelinler ve Defile şeritleri: fotoğrafa tıklayınca büyür */
+.brides-rail .brides-slide img { cursor: zoom-in; }
