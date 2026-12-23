@@ -367,12 +367,39 @@
   </section>
 
   <!-- Atölye -->
-  <section class="split" id="atolye" data-sec="view_atelier">
-    <div class="split__media split__art"><img src="/assets/atelier.svg" alt="" width="680" height="560" loading="lazy" decoding="async"></div>
-    <div class="split__text">
-      <h2 data-i18n="split.title">Kişiye özel dikim</h2>
-      <p data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
-      <a href="#randevu" class="btn btn--outline" data-book="prova" data-i18n="split.cta">Randevu Al</a>
+  <section class="atelier-book" id="atolye" data-sec="view_atelier">
+    <div class="atelier-book__art" aria-hidden="true"><img src="/assets/atelier.svg" alt="" width="680" height="560" loading="lazy" decoding="async"></div>
+    <div class="atelier-book__in">
+      <div class="atelier-book__head">
+        <h2 data-i18n="split.title">Kişiye özel dikim</h2>
+        <p data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
+      </div>
+    <div class="booking atelier-book__form" id="randevu" data-sec="view_booking">
+        <h3 class="atelier-book__label" data-i18n="nav.booking">Randevu</h3>
+        <div class="types" role="radiogroup" aria-label="Randevu türü" data-i18n-aria="book.typeLabel">
+          <label class="type">
+            <input type="radio" name="bookType" value="deneme" checked>
+            <span class="type__box"><strong data-i18n="type.deneme">Gelinlik Deneme</strong><span data-i18n="type.denemeDesc">Koleksiyondan modelleri deneyin</span></span>
+          </label>
+          <label class="type">
+            <input type="radio" name="bookType" value="prova">
+            <span class="type__box"><strong data-i18n="type.prova">Özel Dikim Prova</strong><span data-i18n="type.provaDesc">Size özel dikilen gelinliğin provası</span></span>
+          </label>
+        </div>
+        <p class="book-model" id="bookModel" hidden></p>
+        <form class="booking__form" id="bookingForm">
+          <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="text" placeholder="Ad Soyad" aria-label="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
+          <input type="tel" placeholder="Telefon" aria-label="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone" required>
+          <input type="date" id="bookDate" aria-label="Tarih" data-i18n-aria="form.date" required>
+          <select id="bookTime" aria-label="Saat" data-i18n-aria="form.time" required>
+            <option value="" disabled selected>Saat</option>
+          </select>
+          <button type="submit" class="btn" data-i18n="form.send">Gönder</button>
+          <label class="kvkk-check"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
+        </form>
+        <p class="booking__ok" id="bookingOk" hidden></p>
+      </div>
     </div>
   </section>
 
@@ -426,35 +453,6 @@
   </section>
 
   <!-- Randevu -->
-  <section class="section section--tint" id="randevu" data-sec="view_booking">
-    <div class="wrap booking">
-      <h2 class="title title--left" data-i18n="nav.booking">Randevu</h2>
-      <div class="types" role="radiogroup" aria-label="Randevu türü" data-i18n-aria="book.typeLabel">
-        <label class="type">
-          <input type="radio" name="bookType" value="deneme" checked>
-          <span class="type__box"><strong data-i18n="type.deneme">Gelinlik Deneme</strong><span data-i18n="type.denemeDesc">Koleksiyondan modelleri deneyin</span></span>
-        </label>
-        <label class="type">
-          <input type="radio" name="bookType" value="prova">
-          <span class="type__box"><strong data-i18n="type.prova">Özel Dikim Prova</strong><span data-i18n="type.provaDesc">Size özel dikilen gelinliğin provası</span></span>
-        </label>
-      </div>
-      <p class="book-model" id="bookModel" hidden></p>
-      <form class="booking__form" id="bookingForm">
-        <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <input type="text" placeholder="Ad Soyad" aria-label="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
-        <input type="tel" placeholder="Telefon" aria-label="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone" required>
-        <input type="date" id="bookDate" aria-label="Tarih" data-i18n-aria="form.date" required>
-        <select id="bookTime" aria-label="Saat" data-i18n-aria="form.time" required>
-          <option value="" disabled selected>Saat</option>
-        </select>
-        <button type="submit" class="btn" data-i18n="form.send">Gönder</button>
-        <label class="kvkk-check"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
-      </form>
-      <p class="booking__ok" id="bookingOk" hidden></p>
-    </div>
-  </section>
-
   <!-- Bize Ulaşın -->
   <section class="section contact" id="bize-ulasin" data-sec="view_contact">
     <div class="wrap contact__grid">

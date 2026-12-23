@@ -1820,3 +1820,36 @@ body::before {
   #atolye .split__art img { max-width: 520px; }
   #atolye .split__text { align-items: center; text-align: center; padding: 8px 24px 44px; }
 }
+
+/* ---------- Kişiye özel dikim + Randevu: tek blok, atölye çizimi arkada silik ---------- */
+.atelier-book {
+  position: relative; overflow: hidden; isolation: isolate;
+  width: calc(100% - 2 * var(--pad)); max-width: 1480px;
+  margin: clamp(48px, 7vw, 104px) auto;
+  border-radius: 22px;
+  background: radial-gradient(120% 90% at 70% 40%, #fbfbfc 0%, #f0f0f2 55%, #e7e7ea 100%);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 48px rgba(0,0,0,.06);
+}
+.atelier-book__art { position: absolute; inset: 0; z-index: -1; display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none; }
+.atelier-book__art img {
+  width: min(62%, 860px); height: auto; margin: 0 -2% -2% 0;
+  opacity: .16; filter: grayscale(1);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+}
+.atelier-book__in { padding: clamp(40px, 6vw, 84px) clamp(22px, 5vw, 72px); display: grid; gap: clamp(26px, 3.4vw, 40px); }
+.atelier-book__head h2 { font-size: clamp(36px, 4.4vw, 64px); font-weight: 500; letter-spacing: -.035em; line-height: 1; color: var(--ink); margin: 0 0 14px; }
+.atelier-book__head p { font-size: 19px; color: var(--muted); margin: 0; }
+.atelier-book__label { font-size: 13px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 -10px; }
+.atelier-book .booking { scroll-margin-top: 110px; }
+.atelier-book .type__box, .atelier-book .booking__form input, .atelier-book .booking__form select { background-color: rgba(255,255,255,.82); }
+[dir="rtl"] .atelier-book__art { justify-content: flex-start; }
+[dir="rtl"] .atelier-book__art img { margin: 0 0 -2% -2%; transform: scaleX(-1); }
+[dir="rtl"] .atelier-book__head h2 { letter-spacing: 0; line-height: 1.2; }
+@media (max-width: 760px) {
+  .atelier-book { width: calc(100% - 28px); border-radius: 16px; margin: 40px auto; }
+  .atelier-book__art { align-items: flex-start; justify-content: center; }
+  .atelier-book__art img { width: 120%; max-width: none; margin: 10px 0 0; opacity: .12; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 85%); mask-image: linear-gradient(180deg, #000 30%, transparent 85%); }
+  .atelier-book__head { text-align: center; }
+}
+.atelier-book__art img { opacity: .11; }
+@media (max-width: 760px) { .atelier-book__label { text-align: center; } .atelier-book__art img { opacity: .1; } }

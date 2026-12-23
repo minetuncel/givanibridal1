@@ -886,7 +886,7 @@
 
   // Kaydırırken bölümlerin yumuşakça belirmesi (bilgisayar ve telefon)
   const revealSel = [
-    ".section .wrap > *", ".cats > *", "#productGrid > *", ".services > *", ".split", ".show", ".map",
+    ".section .wrap > *", ".cats > *", "#productGrid > *", ".services > *", ".split", ".atelier-book", ".show", ".map",
     ".footer__cols > *", ".reviews__list > *"
   ].join(",");
   const revObs = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -901,7 +901,7 @@
       const grid = el.parentElement && el.parentElement.matches(".cats, #productGrid, .services, .footer__cols, .reviews__list");
       el.style.setProperty("--d", grid ? Math.min(i % 4, 3) * 0.08 + "s" : "0s");
       el.classList.add("rv");
-      if (el.matches(".split, .show, .map")) el.classList.add("rv--scale");
+      if (el.matches(".split, .atelier-book, .show, .map")) el.classList.add("rv--scale");
       revObs.observe(el);
     });
   };
