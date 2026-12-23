@@ -368,6 +368,7 @@
           <button class="tab" data-filter="akesim" data-i18n="cat.akesim">A Kesim</button>
           <button class="tab" data-filter="sade" data-i18n="cat.sade">Sade</button>
         </div>
+        <button class="btn btn--outline grid-more" id="gridMore" type="button" hidden data-i18n="gal.all">Tümünü gör</button>
       </div>
 
       <div class="grid" id="productGrid"></div>
@@ -474,7 +475,7 @@
           <input name="name" autocomplete="name" placeholder="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
           <input name="phone" type="tel" autocomplete="tel" placeholder="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone">
           <input name="email" type="email" autocomplete="email" class="span2" placeholder="E-posta" data-i18n-placeholder="form.email" data-i18n-aria="form.email">
-          <textarea name="message" rows="5" class="span2" placeholder="Mesajınız" data-i18n-placeholder="form.message" data-i18n-aria="form.message" required></textarea>
+          <textarea name="message" rows="3" class="span2" placeholder="Mesajınız" data-i18n-placeholder="form.message" data-i18n-aria="form.message" required></textarea>
           <label class="kvkk-check span2"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
           <button type="submit" class="btn span2" data-i18n="form.send">Gönder</button>
           <p class="form__note span2" id="contactMsg" role="status" hidden></p>

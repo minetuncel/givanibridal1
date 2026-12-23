@@ -111,12 +111,28 @@
       <span class="card__cat">${esc(catName(p.cat))}</span>
     </article>`;
 
+  // Ana sayfada yalnızca ilk sıra(lar) görünür; "Tümünü gör" ile hepsi açılır (sayfa kısa kalır)
+  let gridOpen = false;
+  const gridMoreSync = () => {
+    const more = $("#gridMore");
+    grid.classList.toggle("is-collapsed", !gridOpen);
+    const hiddenSome = $$(".card", grid).some((c) => getComputedStyle(c).display === "none");
+    more.hidden = !gridOpen && !hiddenSome;
+    more.textContent = t(gridOpen ? "grid.less" : "gal.all");
+  };
   const renderGrid = () => {
     const list = PRODUCTS.filter((p) => filter === "all" || p.cat === filter);
     grid.innerHTML = list.map(cardHTML).join("");
     $("#gridEmpty").hidden = list.length > 0;
     $$(".tab").forEach((tb) => tb.classList.toggle("is-active", tb.dataset.filter === filter));
+    gridMoreSync();
   };
+  $("#gridMore").addEventListener("click", () => {
+    gridOpen = !gridOpen; gridMoreSync();
+    if (!gridOpen) $("#yeni-sezon").scrollIntoView({ behavior: "smooth", block: "start" });
+    else ev("grid_all");
+  });
+  addEventListener("resize", () => { clearTimeout(gridMoreSync.t); gridMoreSync.t = setTimeout(gridMoreSync, 150); });
   $$(".tab").forEach((tb) => tb.addEventListener("click", () => { filter = tb.dataset.filter; renderGrid(); }));
   $$(".cat").forEach((c) => c.addEventListener("click", () => { filter = c.dataset.go; renderGrid(); }));
   grid.addEventListener("click", (e) => {
@@ -180,7 +196,7 @@
     else if (d.setlang) setLang(d.setlang);
     else if (d.result) {
       closeAll();
-      filter = "all";
+      filter = "all"; gridOpen = true;
       renderGrid();
       ev("product_click", { p: d.result });
       const card = $(`.card[data-id="${CSS.escape(d.result)}"]`);

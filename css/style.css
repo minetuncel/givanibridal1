@@ -2108,3 +2108,35 @@ main { counter-reset: sec; }
 .atelier-book .booking__ok, .atelier-book .booking__ok a { color: #fff !important; }
 #randevu .booking__form .btn { background: #fff !important; color: #111 !important; border-color: #fff !important; }
 #randevu .booking__form .btn:hover { background: transparent !important; color: #fff !important; }
+
+/* =========== Daha kısa sayfa: daha az boşluk, kısaltılmış listeler =========== */
+.section { padding-block: clamp(52px, 6.5vw, 96px) !important; }
+.atelier-book, .split, .show { margin-block: clamp(36px, 5vw, 72px) !important; }
+.brides-sec { padding-block: clamp(36px, 5vw, 72px) !important; }
+#defile.brides-sec { padding-top: 0 !important; }
+.bar { margin-bottom: 28px !important; padding-bottom: 20px !important; }
+.eyebrow { margin-bottom: 12px; }
+.rail-nav { margin-top: 20px !important; }
+.atelier-book__in { padding-block: clamp(36px, 4.5vw, 64px) !important; gap: clamp(20px, 2.6vw, 30px) !important; }
+/* Yeni Sezon: kapalıyken bir sıra (bilgisayar 4, tablet 3, telefon 2×2) */
+#productGrid.is-collapsed > .card:nth-child(n+5) { display: none; }
+@media (min-width: 761px) and (max-width: 1080px) { #productGrid.is-collapsed > .card:nth-child(n+4) { display: none; } }
+.grid-more { min-height: 40px !important; padding: 0 22px !important; }
+.bar .tabs + .grid-more { margin-inline-start: 18px; }
+/* İletişim, harita, kariyer */
+.contact__form textarea { min-height: 110px !important; }
+.map { height: clamp(260px, 28vw, 400px) !important; margin-bottom: clamp(36px, 5vw, 72px) !important; }
+.careers { padding-block: 0 !important; }
+.careers__card { padding-block: clamp(28px, 3.4vw, 44px) !important; }
+.footer { padding-top: clamp(48px, 6vw, 72px) !important; }
+@media (max-width: 760px) {
+  .bar { gap: 14px !important; }
+  .bar .tabs + .grid-more { margin-inline-start: 0; }
+  .grid-more { order: -1; position: absolute; inset-inline-end: 0; top: 0; }
+  #yeni-sezon .bar { position: relative; }
+  .grid { row-gap: 26px !important; }
+  .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 26px 18px !important; }
+  .footer__col:last-child { grid-column: 1 / -1; }
+  .careers__card { padding: 26px 22px !important; }
+}
+@media (max-width: 760px) { .footer__col:nth-child(3) { grid-column: 1 / -1; } }
