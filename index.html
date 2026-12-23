@@ -300,6 +300,20 @@
   </div>
 </div>
 
+<!-- Yorumların tamamı: ana sayfada yalnızca ilk birkaç yorum görünür -->
+<div class="gallery rev-page" id="panel-rev" role="dialog" aria-modal="true" aria-labelledby="revTitle" hidden>
+  <div class="wrap gallery__head">
+    <button class="gallery__exit" data-close><span class="gallery__back" aria-hidden="true"><svg><use href="#i-back"/></svg></span><span class="gallery__title" id="revTitle" data-i18n="reviews.title">Yorumlar</span></button>
+  </div>
+  <div class="wrap gallery__body">
+    <div class="bar rev-page__bar">
+      <div class="reviews__score" id="revPageScore"></div>
+      <a class="btn btn--outline" id="reviewsMore" data-track="reviews_more" href="#" target="_blank" rel="noopener" data-i18n="reviews.more">Google'da tüm yorumlar</a>
+    </div>
+    <div class="reviews__list" id="revPageList"></div>
+  </div>
+</div>
+
 <!-- Tümünü gör: Givani Gelinleri / Defile fotoğraflarının tamamı tek sayfada -->
 <div class="gallery" id="panel-gal" role="dialog" aria-modal="true" aria-labelledby="galTitle" hidden>
   <div class="wrap gallery__head">
@@ -419,9 +433,9 @@
           <h2 class="title title--left" data-i18n="reviews.title">Yorumlar</h2>
           <div class="reviews__score" id="reviewsScore"></div>
         </div>
-        <a class="btn btn--outline" id="reviewsMore" data-track="reviews_more" href="#" target="_blank" rel="noopener" data-i18n="reviews.more">Google'da tüm yorumlar</a>
+        <button class="btn btn--outline" id="reviewsAll" type="button" hidden><span data-i18n="reviews.all">Tümünü görüntüle</span> <span class="reviews__n" id="reviewsAllN"></span></button>
       </div>
-      <div class="reviews__list" id="reviewsList"></div>
+      <div class="reviews__list reviews__list--preview" id="reviewsList"></div>
     </div>
   </section>
 

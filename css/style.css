@@ -1783,3 +1783,24 @@ body::before {
   .gal-grid .brides-slide::after { inset: 5px; }
   .gal-grid .brides-slide img { clip-path: inset(0 round 10px); }
 }
+
+/* ---------- Yorumlar: ana sayfada kısa önizleme, tamamı ayrı sayfada ---------- */
+.reviews__list--preview .review blockquote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.reviews__n { color: var(--muted); font-weight: 400; }
+#panel-rev { background: var(--bg, #efeff0); }
+#panel-rev .gallery__head { background: rgba(239,239,240,.86); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom-color: rgba(0,0,0,.06); }
+.rev-page__bar { align-items: center; }
+#panel-rev .review { background: rgba(255,255,255,.72); }
+@media (max-width: 760px) {
+  .reviews__list--preview .review:nth-child(n+3) { display: none; }
+  .reviews__list--preview .review blockquote { -webkit-line-clamp: 4; }
+}
+.reviews__n { margin-inline-start: .35em; }
+@media (min-width: 761px) {
+  .reviews__list--preview, #revPageList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .reviews__list--preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reviews__list--preview .review:nth-child(n+3) { display: none; }
+  #revPageList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

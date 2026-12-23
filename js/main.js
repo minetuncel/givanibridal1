@@ -629,13 +629,8 @@
   // ================= YORUMLAR =================
   const starSvg = (on) => `<svg viewBox="0 0 24 24" class="${on ? "on" : ""}"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>`;
   const stars = (n) => `<span class="stars" role="img" aria-label="${n}/5">${[1, 2, 3, 4, 5].map((i) => starSvg(i <= Math.round(n))).join("")}</span>`;
-  const renderReviews = () => {
-    const sec = $("#yorumlar");
-    sec.hidden = REVIEWS.length === 0;
-    if (!REVIEWS.length) return;
-    const avg = REVIEWS.reduce((s, r) => s + r.rating, 0) / REVIEWS.length;
-    $("#reviewsScore").innerHTML = `<strong dir="ltr">${avg.toLocaleString(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</strong>${stars(avg)}<span>${esc(t("reviews.count", { n: REVIEWS.length }))}</span>`;
-    $("#reviewsList").innerHTML = REVIEWS.map((r) => `
+  const REV_PREVIEW = 3; // ana sayfada görünen yorum sayısı; geri kalanı "Tümünü görüntüle" sayfasında
+  const reviewCard = (r) => `
       <figure class="review">
         <div class="review__top">
           <span class="review__avatar" aria-hidden="true">${esc((r.name || "?").trim().charAt(0).toLocaleUpperCase("tr"))}</span>
@@ -643,8 +638,25 @@
         </div>
         ${stars(r.rating)}
         <blockquote>${esc(r.text)}</blockquote>
-      </figure>`).join("");
+      </figure>`;
+  const renderReviews = () => {
+    const sec = $("#yorumlar");
+    sec.hidden = REVIEWS.length === 0;
+    if (!REVIEWS.length) return;
+    const avg = REVIEWS.reduce((s, r) => s + r.rating, 0) / REVIEWS.length;
+    const score = `<strong dir="ltr">${avg.toLocaleString(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</strong>${stars(avg)}<span>${esc(t("reviews.count", { n: REVIEWS.length }))}</span>`;
+    $("#reviewsScore").innerHTML = score;
+    $("#revPageScore").innerHTML = score;
+    $("#reviewsList").innerHTML = REVIEWS.slice(0, REV_PREVIEW).map(reviewCard).join("");
+    $("#revPageList").innerHTML = REVIEWS.map(reviewCard).join("");
+    // Butonu her zaman göster: tüm yorumlar ve Google bağlantısı o sayfada
+    $("#reviewsAll").hidden = false;
+    $("#reviewsAllN").textContent = REVIEWS.length > REV_PREVIEW ? `(${REVIEWS.length})` : "";
   };
+  $("#reviewsAll").addEventListener("click", () => {
+    openLayer("rev"); ev("reviews_all");
+    $("#panel-rev").scrollTop = 0;
+  });
 
   // ================= BEDEN REHBERİ =================
   // Kadın beden tablosu (cm). Değerleri değiştirmek için bu listeyi düzenleyin.
