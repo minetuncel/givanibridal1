@@ -1853,3 +1853,21 @@ body::before {
 }
 .atelier-book__art img { opacity: .11; }
 @media (max-width: 760px) { .atelier-book__label { text-align: center; } .atelier-book__art img { opacity: .1; } }
+
+/* ---------- Üst menü: sayfadaki bütün bölümler ---------- */
+.nav a[hidden], .drawer__nav a[hidden] { display: none !important; }
+@media (min-width: 1081px) {
+  .nav a { font-size: 13px; gap: 6px; }
+  .nav a svg { width: 16px; height: 16px; }
+  .logo__img { height: 36px; }
+}
+/* Dar bilgisayar ekranlarında simgeler gizlenir, yazılar tek satırda kalır */
+@media (min-width: 1081px) and (max-width: 1399px) {
+  .nav a svg { display: none; }
+  .nav a { font-size: 12.5px; }
+}
+/* Daha da dar: menü çekmeceye geçer */
+@media (min-width: 1081px) and (max-width: 1179px) {
+  .nav a { font-size: 12px; }
+  .header__actions .icon-btn { width: 34px; }
+}

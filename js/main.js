@@ -642,6 +642,7 @@
   const renderReviews = () => {
     const sec = $("#yorumlar");
     sec.hidden = REVIEWS.length === 0;
+    $$('a[href="#yorumlar"]').forEach((a) => (a.hidden = REVIEWS.length === 0));
     if (!REVIEWS.length) return;
     const avg = REVIEWS.reduce((s, r) => s + r.rating, 0) / REVIEWS.length;
     const score = `<strong dir="ltr">${avg.toLocaleString(locale(), { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</strong>${stars(avg)}<span>${esc(t("reviews.count", { n: REVIEWS.length }))}</span>`;
