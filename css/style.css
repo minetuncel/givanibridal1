@@ -2273,3 +2273,9 @@ main { counter-reset: sec; }
 
 .grid-less-wrap { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 44px); }
 .grid-less-wrap:has(#gridLess[hidden]):has(#gridMore[hidden]) { display: none; }
+
+/* "Tümünü gör" butonları her bölümde içeriğin altında, ortada */
+.more-wrap { display: flex; justify-content: center; margin-top: clamp(22px, 3vw, 34px); }
+.rail-nav + .more-wrap { margin-top: 18px; }
+.more-wrap:has(> [hidden]) { display: none; }
+.grid-less-wrap { margin-top: clamp(22px, 3vw, 34px) !important; }
