@@ -756,6 +756,7 @@
     $("#viewerNext").disabled = vIndex === VLIST.length - 1;
   };
   const goTo = (i, smooth = true) => {
+    unzoom();
     i = Math.max(0, Math.min(VLIST.length - 1, i));
     const s = vTrack.children[i];
     if (s) s.scrollIntoView({ inline: "center", block: "nearest", behavior: smooth ? "smooth" : "instant" });
@@ -769,6 +770,7 @@
     ev(evName); $("#viewerClose").focus();
   };
   function closeViewer() {
+    unzoom();
     viewer.hidden = true;
     vOpener?.focus?.({ preventScroll: true });
   }
@@ -882,6 +884,38 @@
   let dragged = false;
   viewer.addEventListener("click", (e) => { if (!dragged && (e.target === viewer || e.target.classList.contains("viewer__slide"))) closeViewer(); });
 
+  // ---- Yakınlaştırma: fotoğrafa tıklayınca / dokununca 2,5 kat büyür; parmak ya da fareyle gezilir ----
+  let zoomImg = null;
+  const setOrigin = (im, x, y) => {
+    const r = im.getBoundingClientRect();
+    const ox = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
+    const oy = Math.min(100, Math.max(0, ((y - r.top) / r.height) * 100));
+    im.style.transformOrigin = ox + "% " + oy + "%";
+  };
+  function unzoom() {
+    if (!zoomImg) return;
+    zoomImg.style.transform = ""; zoomImg.style.transformOrigin = "";
+    zoomImg = null; viewer.classList.remove("is-zoomed");
+  }
+  function zoomAt(im, x, y) {
+    zoomImg = im; viewer.classList.add("is-zoomed");
+    setOrigin(im, x, y);
+    im.style.transform = "scale(2.5)";
+    ev("photo_zoom");
+  }
+  vTrack.addEventListener("click", (e) => {
+    const im = e.target.closest(".viewer__slide img");
+    if (!im || dragged) return;
+    e.stopPropagation();
+    if (zoomImg) unzoom(); else zoomAt(im, e.clientX, e.clientY);
+  });
+  vTrack.addEventListener("mousemove", (e) => { if (zoomImg) setOrigin(zoomImg, e.clientX, e.clientY); });
+  vTrack.addEventListener("touchmove", (e) => {
+    if (!zoomImg || e.touches.length !== 1) return;
+    e.preventDefault();
+    const t0 = e.touches[0]; setOrigin(zoomImg, t0.clientX, t0.clientY);
+  }, { passive: false });
+
   // Sürükleme: yatayda fotoğraflar arasında geçiş (fare), aşağı çekince görünüm kapanır (fare ve dokunmatik)
   let g = null;
   const curImg = () => vTrack.children[vIndex]?.querySelector("img");
@@ -896,6 +930,7 @@
   };
   const resetPull = () => { setPull(0, false); const im = curImg(); if (im) im.style.transition = ""; viewer.style.transition = ""; };
   vTrack.addEventListener("pointerdown", (e) => {
+    if (zoomImg) return; // yakınken sürükleme yok, fotoğraf içinde gezilir
     if (e.pointerType === "mouse" && e.button !== 0) return;
     g = { x: e.clientX, y: e.clientY, sl: vTrack.scrollLeft, axis: null, id: e.pointerId, mouse: e.pointerType === "mouse" };
     dragged = false;
@@ -1149,6 +1184,44 @@
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(openBook, 80);
   }
+
+  // ---- Instagram gibi iki parmakla yakınlaştırma: fotoğraf büyür, parmaklar bırakılınca yerine döner ----
+  const PINCH_SEL = ".brides-slide img, #productGrid .shot img, .gal-item img, .viewer__slide img, img.bl-card__img";
+  let pz = null;
+  const tdist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const tmid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+  document.addEventListener("touchstart", (e) => {
+    if (pz || e.touches.length !== 2) return;
+    const img = e.touches[0].target.closest?.(PINCH_SEL) || e.touches[1].target.closest?.(PINCH_SEL);
+    if (!img) return;
+    if (img.closest(".viewer")) unzoom();
+    const r = img.getBoundingClientRect(), m = tmid(e.touches[0], e.touches[1]);
+    const layer = document.createElement("div"); layer.className = "pinch-layer";
+    const clone = new Image(); clone.src = img.currentSrc || img.src; clone.className = "pinch-img";
+    Object.assign(clone.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", objectFit: getComputedStyle(img).objectFit, transformOrigin: (m.x - r.left) + "px " + (m.y - r.top) + "px" });
+    layer.appendChild(clone); document.body.appendChild(layer);
+    img.style.visibility = "hidden";
+    pz = { img, layer, clone, d0: tdist(e.touches[0], e.touches[1]), m0: m };
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!pz) return;
+    e.preventDefault();
+    if (e.touches.length < 2) return;
+    const s = Math.min(4, Math.max(1, tdist(e.touches[0], e.touches[1]) / pz.d0)), m = tmid(e.touches[0], e.touches[1]);
+    pz.clone.style.transform = `translate(${m.x - pz.m0.x}px, ${m.y - pz.m0.y}px) scale(${s})`;
+    pz.layer.style.backgroundColor = `rgba(10,10,11,${Math.min(0.75, (s - 1) * 0.6)})`;
+  }, { passive: false });
+  const pinchEnd = (e) => {
+    if (!pz || (e.touches && e.touches.length >= 2)) return;
+    const cur = pz; pz = null;
+    cur.clone.style.transition = "transform .3s cubic-bezier(.2,.7,.2,1)";
+    cur.layer.style.transition = "background-color .3s ease";
+    cur.clone.style.transform = ""; cur.layer.style.backgroundColor = "rgba(10,10,11,0)";
+    setTimeout(() => { cur.layer.remove(); cur.img.style.visibility = ""; }, 310);
+    ev("photo_pinch");
+  };
+  document.addEventListener("touchend", pinchEnd);
+  document.addEventListener("touchcancel", pinchEnd);
 
   // Ziyaret kaydı ve "şu an sitede" sayacı
   track("pv", { d: device(), l: lang, r: document.referrer, p: location.pathname });

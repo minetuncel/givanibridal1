@@ -2311,3 +2311,27 @@ main { counter-reset: sec; }
 
 /* Gelinler ve Defile şeritleri: fotoğrafa tıklayınca büyür */
 .brides-rail .brides-slide img { cursor: zoom-in; }
+
+/* =========== Büyük görünüm: fotoğraflar daha büyük + yakınlaştırma =========== */
+.viewer { grid-template-rows: 56px 1fr !important; }
+.viewer__slide { padding: 0 0 40px !important; overflow: hidden; }
+.viewer__slide img {
+  max-width: 100% !important; max-height: calc(100vh - 100px) !important; max-height: calc(100dvh - 100px) !important;
+  padding: 3px !important; cursor: zoom-in;
+  transition: transform .45s cubic-bezier(.2,.7,.2,1), transform-origin .12s linear;
+  will-change: transform;
+}
+.viewer.is-zoomed .viewer__slide img { cursor: zoom-out; transition: transform .45s cubic-bezier(.2,.7,.2,1); padding: 0 !important; box-shadow: none !important; }
+.viewer.is-zoomed .viewer__track { overflow: hidden !important; touch-action: none !important; scroll-snap-type: none; cursor: zoom-out; }
+.viewer.is-zoomed .viewer__nav, .viewer.is-zoomed .viewer__dots { opacity: 0; pointer-events: none; }
+@media (min-width: 761px) { .viewer { grid-template-columns: 64px 1fr 64px !important; } }
+@media (max-width: 760px) {
+  .viewer__slide { padding: 0 0 36px !important; }
+  .viewer__slide img { max-width: 100vw !important; padding: 0 !important; border-radius: 0 !important; max-height: calc(100dvh - 96px) !important; }
+}
+
+/* İki parmakla yakınlaştırma katmanı (Instagram gibi) */
+.pinch-layer { position: fixed; inset: 0; z-index: 500; background: rgba(10,10,11,0); pointer-events: none; }
+.pinch-img { position: fixed; max-width: none; will-change: transform; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+.brides-slide img, #productGrid .shot img, .gal-item img, img.bl-card__img { touch-action: pan-x pan-y; }
+#productGrid .shot img, .gal-item img { cursor: zoom-in; }
