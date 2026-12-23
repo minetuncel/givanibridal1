@@ -950,7 +950,7 @@
     try { sessionStorage.setItem("gv_intro", "1"); } catch {}
     intro.classList.add("is-leaving");
     document.documentElement.classList.remove("has-intro");
-    clearTimeout(introTimer); introTimer = setTimeout(() => { intro.hidden = true; }, 900);
+    clearTimeout(introTimer); introTimer = setTimeout(() => { intro.hidden = true; }, 520);
     ev("intro_enter");
   };
   // Giriş ekranında dil seçimi dışında herhangi bir yere tıklamak siteye girer

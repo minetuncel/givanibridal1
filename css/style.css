@@ -2201,3 +2201,13 @@ main { counter-reset: sec; }
 }
 /* Yazılı ana bölümler: yalnızca yazı (simgesiz) */
 @media (min-width: 1081px) { .nav a.nav__txt svg { display: none !important; } .nav a.nav__txt { gap: 0 !important; font-size: 13px !important; } }
+
+/* =========== Giriş ekranı: hızlı ve akıcı (logoya tıklayınca beklemeden açılır/kapanır) =========== */
+.intro { transition: opacity .45s cubic-bezier(.22,.61,.36,1), transform .5s cubic-bezier(.22,.61,.36,1), visibility .5s !important; will-change: opacity, transform; }
+.intro.is-leaving { filter: none !important; transform: scale(1.015) !important; }
+.intro__logo { animation-duration: .6s !important; }
+.sign__img { animation-duration: .7s !important; animation-delay: .05s !important; }
+.sign__in { animation-duration: .7s !important; animation-delay: .15s !important; }
+.sign__by { animation-duration: .7s !important; animation-delay: .25s !important; }
+.intro__langs { animation-duration: .6s !important; animation-delay: .3s !important; }
+.sign { transition-duration: .4s !important; }
