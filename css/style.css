@@ -2306,3 +2306,5 @@ main { counter-reset: sec; }
   .book-page__body { padding: 10px 0 20px; }
   .book-page__body .atelier-book { min-height: 0; }
 }
+
+.services__title { margin-bottom: clamp(24px, 3vw, 40px) !important; }
