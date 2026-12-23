@@ -2353,3 +2353,11 @@ main { counter-reset: sec; }
 /* Hizmetler: çizgiler kaldırıldı */
 .services .svc, .svc { border: 0 !important; border-top: 0 !important; border-image: none !important; box-shadow: none !important; }
 .services .svc::before, .services .svc::after { display: none !important; }
+
+/* Randevu: Hakkımızda gibi sayfanın önüne gelen pencere */
+.book-modal { width: min(1120px, calc(100% - 24px)) !important; background: #0f0f10 !important; }
+.book-modal .modal__head { background: #f8f8f9; }
+.book-modal .modal__body.book-page__body { padding: 0 !important; background: #0f0f10; }
+.book-modal .atelier-book { width: 100% !important; max-width: none !important; margin: 0 !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; display: block; }
+.book-modal .atelier-book__in { padding: clamp(28px, 4vw, 56px) clamp(22px, 4.5vw, 60px) !important; }
+@media (max-width: 760px) { .book-modal { width: 100% !important; } }
