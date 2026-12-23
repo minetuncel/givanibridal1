@@ -965,6 +965,22 @@
   });
   ["pointerup", "pointercancel"].forEach((t) => intro.addEventListener(t, () => { dragStart = null; }));
 
+  // ---- Üst menü: sınıflandırılmış alt sekmeler (fareyle üzerine gelince ya da tıklayınca açılır) ----
+  const navGrps = $$(".nav__grp");
+  const closeNav = (except) => navGrps.forEach((g) => { if (g !== except) { g.classList.remove("is-open"); $(".nav__btn", g).setAttribute("aria-expanded", "false"); } });
+  navGrps.forEach((g) => {
+    const btn = $(".nav__btn", g);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !g.classList.contains("is-open");
+      closeNav(g); g.classList.toggle("is-open", open); btn.setAttribute("aria-expanded", String(open));
+    });
+    $$(".nav__menu a", g).forEach((a) => a.addEventListener("click", () => { closeNav(); a.blur(); }));
+    g.addEventListener("mouseleave", () => { if (g.contains(document.activeElement)) document.activeElement.blur(); closeNav(); });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".nav__grp")) closeNav(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNav(); });
+
   // Üstteki Givani Bridal logosu giriş ekranını tekrar açar
   const showIntro = () => {
     closeAll(); clearTimeout(introTimer);

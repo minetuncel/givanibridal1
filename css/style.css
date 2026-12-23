@@ -2211,3 +2211,58 @@ main { counter-reset: sec; }
 .sign__by { animation-duration: .7s !important; animation-delay: .25s !important; }
 .intro__langs { animation-duration: .6s !important; animation-delay: .3s !important; }
 .sign { transition-duration: .4s !important; }
+
+/* =========== Üst menü: hepsi yazı, sınıflandırılmış alt sekmeler =========== */
+@media (min-width: 1081px) {
+  .nav { gap: clamp(26px, 3vw, 46px) !important; }
+  .nav__grp { position: relative; height: 76px; display: flex; align-items: center; }
+  .nav__btn, .nav a.nav__link {
+    display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px !important; height: 76px; padding: 0 2px !important;
+    background: none; border: 0; cursor: pointer; font: inherit;
+    font-size: 13px !important; letter-spacing: .16em !important; text-transform: uppercase; color: var(--ink) !important; opacity: 1 !important;
+    position: relative;
+  }
+  .nav__btn::after, .nav a.nav__link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 22px; height: 1px; background: var(--ink);
+    transform: scaleX(0); transition: transform .4s var(--slow); width: auto !important;
+  }
+  .nav__grp:hover .nav__btn::after, .nav__grp.is-open .nav__btn::after, .nav__grp:has(a.is-active) .nav__btn::after,
+  .nav a.nav__link:hover::after, .nav a.nav__link.is-active::after { transform: none; }
+  .nav__chev { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--slow); }
+  .nav__grp:hover .nav__chev, .nav__grp.is-open .nav__chev { transform: rotate(180deg); }
+
+  .nav__menu {
+    position: absolute; top: calc(100% - 8px); left: 50%; min-width: 230px; z-index: 60;
+    display: flex; flex-direction: column; padding: 10px 0;
+    background: rgba(252,252,253,.98); border: 1px solid rgba(0,0,0,.08); border-radius: 2px;
+    box-shadow: 0 24px 48px -18px rgba(0,0,0,.22);
+    opacity: 0; visibility: hidden; transform: translate(-50%, 6px);
+    transition: opacity .22s ease, transform .3s var(--slow), visibility .3s;
+  }
+  .nav__menu::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+  .nav__grp:hover .nav__menu, .nav__grp.is-open .nav__menu, .nav__grp:focus-within .nav__menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .nav__menu a {
+    display: block !important; height: auto !important; padding: 13px 26px !important;
+    font-size: 12px !important; letter-spacing: .16em !important; text-transform: uppercase; white-space: nowrap;
+    color: #3a3a3c !important; opacity: 1 !important; border-radius: 0 !important; background: none !important;
+    transition: background .25s, color .25s, padding .35s var(--slow);
+  }
+  .nav__menu a svg, .nav__menu a::after { display: none !important; }
+  .nav__menu a:hover, .nav__menu a:focus-visible, .nav__menu a.is-active { background: rgba(0,0,0,.045) !important; color: var(--ink) !important; padding-inline-start: 32px !important; }
+  [dir="rtl"] .nav__btn, [dir="rtl"] .nav a.nav__link, [dir="rtl"] .nav__menu a { letter-spacing: 0 !important; font-size: 14px !important; }
+}
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .nav { gap: 22px !important; }
+  .nav__btn, .nav a.nav__link { letter-spacing: .1em !important; font-size: 12px !important; }
+}
+
+/* Telefon menüsü: başlıklarla sınıflandırılmış */
+.drawer__h { margin: 22px 0 4px; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); }
+.drawer__h:first-child { margin-top: 0; }
+.drawer__h:empty { height: 1px; background: var(--hair); margin: 18px 0 6px; }
+.drawer__book { margin-top: 18px; justify-content: center; width: 100%; }
+[dir="rtl"] .drawer__h { letter-spacing: 0; font-size: 13px; }
+
+.drawer__nav { border-top: 0 !important; }
+.drawer__nav .drawer__book { justify-content: center !important; text-align: center; padding: 0 !important; }
+.drawer__nav .drawer__book::after, .drawer__nav .drawer__book svg { display: none !important; }
