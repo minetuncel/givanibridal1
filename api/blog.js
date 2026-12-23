@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
       ${p.excerpt ? `<p class="bl__lead">${esc(p.excerpt)}</p>` : ""}
       ${p.image ? cover(p, "bl-post__cover") : ""}
       <div class="bl-post__body">${rich(p.body)}</div>
-      <div class="bl-post__cta"><a class="btn" href="/#randevu">Randevu Al</a><a class="btn btn--outline" href="/#koleksiyon">Koleksiyonu Gör</a></div>
+      <div class="bl-post__cta"><a class="btn" href="/#randevu">Randevu Al</a><a class="btn btn--outline" href="/#yeni-sezon">Koleksiyonu Gör</a></div>
     </article>
     ${others.length ? `<section class="bl__wrap bl-more"><h2>Diğer yazılar</h2><div class="bl-grid">${others.map((x) => `<a class="bl-card" href="/blog/${esc(x.slug)}">${cover(x, "bl-card__img")}<time>${esc(fmtDate(x.date))}</time><h3>${esc(x.title)}</h3></a>`).join("")}</div></section>` : ""}
   </main>`

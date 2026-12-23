@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 560" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Givani atölye çizimi: eskiz kâğıtları, prova mankeninde gelinlik, dikiş makinesi, mezura, makas -->
+  <defs>
+    <linearGradient id="skirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f1f1f3"/>
+    </linearGradient>
+    <linearGradient id="form" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d8e92"/>
+      <stop offset="1" stop-color="#5c5d61"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3b3e"/>
+      <stop offset="1" stop-color="#1d1d1f"/>
+    </linearGradient>
+    <radialGradient id="floor" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- zemin gölgeleri -->
+  <ellipse cx="300" cy="500" rx="170" ry="16" fill="url(#floor)"/>
+  <ellipse cx="572" cy="482" rx="110" ry="12" fill="url(#floor)"/>
+
+  <!-- ===== Eskiz kâğıtları (duvara iğnelenmiş) ===== -->
+  <g stroke="#1d1d1f">
+    <g transform="rotate(-7 120 140)">
+      <rect x="48" y="44" width="142" height="190" rx="2" fill="#fff" stroke="#cfcfd3" stroke-width="1.2"/>
+      <circle cx="119" cy="50" r="3.2" fill="#1d1d1f" stroke="none"/>
+      <!-- eskiz 1: straplez prenses -->
+      <g stroke-width="1.1" opacity=".85">
+        <circle cx="119" cy="74" r="6"/>
+        <path d="M119 80v6"/>
+        <path d="M108 92c4-3 18-3 22 0l-2 22h-18z"/>
+        <path d="M110 114c-12 18-28 52-36 98 16 6 74 6 90 0-8-46-24-80-36-98"/>
+        <path d="M100 150c-6 20-10 40-12 60M119 120v92M138 150c6 20 10 40 12 60" opacity=".45"/>
+      </g>
+      <path d="M62 222h40M62 228h26" stroke="#b9b9be" stroke-width="1"/>
+    </g>
+    <g transform="rotate(5 200 170)">
+      <rect x="150" y="78" width="126" height="168" rx="2" fill="#fff" stroke="#cfcfd3" stroke-width="1.2"/>
+      <circle cx="213" cy="84" r="3.2" fill="#1d1d1f" stroke="none"/>
+      <!-- eskiz 2: balık kesim, uzun kollu -->
+      <g stroke-width="1.1" opacity=".85">
+        <circle cx="213" cy="104" r="5.5"/>
+        <path d="M213 110v5"/>
+        <path d="M203 118c3-2 17-2 20 0l-1 34c0 8 2 16 4 22-2 0-24 0-26 0 2-6 4-14 4-22z"/>
+        <path d="M203 118l-8 40M223 118l8 40"/>
+        <path d="M200 174c-10 14-18 32-24 56 22 4 52 4 74 0-6-24-14-42-24-56"/>
+        <path d="M206 180c-4 14-8 30-10 48M220 180c4 14 8 30 10 48" opacity=".45"/>
+      </g>
+      <path d="M162 234h34" stroke="#b9b9be" stroke-width="1"/>
+    </g>
+  </g>
+
+  <!-- ===== Prova mankeni + dikilmekte olan gelinlik ===== -->
+  <g stroke="#1d1d1f" stroke-width="1.5">
+    <!-- manken boyun kapağı ve boyun -->
+    <ellipse cx="300" cy="118" rx="13" ry="4.5" fill="#2a2b2e"/>
+    <path d="M290 120c0 10-2 18-6 24M310 120c0 10 2 18 6 24" fill="none"/>
+    <!-- manken gövdesi (koyu kumaş) -->
+    <path d="M284 144c-14 2-26 6-30 12-4 10 0 30 6 46 4 12 6 24 4 34h72c-2-10 0-22 4-34 6-16 10-36 6-46-4-6-16-10-30-12-4 4-10 6-16 6s-12-2-16-6z" fill="url(#form)"/>
+    <!-- korse: kalp yaka -->
+    <path d="M262 188c6-8 14-12 22-10 6 2 12 8 16 14 4-6 10-12 16-14 8-2 16 2 22 10l-6 50h-64z" fill="#fff"/>
+    <path d="M300 192v46M282 186l-4 52M318 186l4 52" stroke-width="1" opacity=".35"/>
+    <!-- bel kuşağı -->
+    <path d="M266 236c22 6 46 6 68 0l1 9c-23 6-47 6-70 0z" fill="#fff"/>
+    <!-- etek: kabarık, sağa doğru kuyruk -->
+    <path d="M265 245c-20 40-48 110-72 196-4 14-6 28-4 44 40 10 90 12 140 8 40-4 84-10 118-2 14 3 22 0 22-6-30-6-62-30-86-64-24-34-40-90-48-176-23 6-47 6-70 0z" fill="url(#skirt)"/>
+    <!-- etek kıvrımları -->
+    <g stroke-width="1" opacity=".4">
+      <path d="M282 250c-10 50-30 130-48 232"/>
+      <path d="M300 252c-4 60-8 150-12 236"/>
+      <path d="M318 250c4 60 14 150 30 234"/>
+      <path d="M326 300c20 70 54 130 100 176"/>
+    </g>
+    <!-- dantel aplike noktaları -->
+    <g fill="#1d1d1f" stroke="none" opacity=".5">
+      <circle cx="270" cy="300" r="1.4"/><circle cx="262" cy="330" r="1.2"/><circle cx="276" cy="356" r="1.4"/>
+      <circle cx="250" cy="382" r="1.2"/><circle cx="264" cy="410" r="1.4"/><circle cx="238" cy="432" r="1.2"/>
+      <circle cx="322" cy="296" r="1.2"/><circle cx="334" cy="330" r="1.4"/><circle cx="326" cy="364" r="1.2"/>
+      <circle cx="348" cy="396" r="1.4"/><circle cx="340" cy="430" r="1.2"/><circle cx="362" cy="452" r="1.4"/>
+    </g>
+    <!-- toplu iğneler -->
+    <g stroke-width="1.1">
+      <path d="M272 200l10 8M330 204l-10 6M298 240l2 12"/>
+      <circle cx="271" cy="199" r="2.3" fill="#1d1d1f" stroke="none"/>
+      <circle cx="331" cy="203" r="2.3" fill="#1d1d1f" stroke="none"/>
+      <circle cx="298" cy="239" r="2.3" fill="#1d1d1f" stroke="none"/>
+    </g>
+    <!-- boyundan sarkan mezura -->
+    <path d="M288 144c-4 30-2 62 4 90M312 144c4 30 2 62-4 90" stroke="#2a2b2e" stroke-width="3.4"/>
+    <path d="M288 160h3M289 176h3M290 192h3M291 208h3M311 160h-3M310 176h-3M309 192h-3M308 208h-3" stroke="#fff" stroke-width="1"/>
+  </g>
+
+  <!-- ===== Dikiş makinesi ===== -->
+  <g stroke="#1d1d1f" stroke-width="1.5" transform="translate(42 0)">
+    <!-- kumaş: kuyruktan makineye uzanan tül -->
+    <path d="M388 478c26-6 40-14 56-26 6-4 12-6 20-6" fill="none" stroke-width="1.1" opacity=".55"/>
+    <!-- taban -->
+    <rect x="440" y="446" width="176" height="30" rx="6" fill="url(#metal)"/>
+    <path d="M452 446h150" stroke="#5a5b5f" stroke-width="1"/>
+    <!-- gövde: kolon + üst kol + kafa -->
+    <path d="M574 446v-98c0-14 8-22 22-22h0c8 0 14 6 14 14v106z" fill="url(#metal)"/>
+    <path d="M478 326h104c8 0 14 6 14 14v18H478c-8 0-14-6-14-14v-4c0-8 6-14 14-14z" fill="url(#metal)"/>
+    <path d="M464 340h26v62c0 4-3 6-6 6h-14c-4 0-6-2-6-6z" fill="url(#metal)"/>
+    <!-- iğne ve baskı ayağı -->
+    <path d="M474 408v30M484 408v14l8 12h-14" stroke-width="1.3"/>
+    <!-- gümüş çizgi süs -->
+    <path d="M500 334h70" stroke="#c9c9cd" stroke-width="1"/>
+    <!-- volan -->
+    <circle cx="612" cy="358" r="20" fill="#fff"/>
+    <circle cx="612" cy="358" r="6"/>
+    <path d="M612 338v40M592 358h40" stroke-width="1" opacity=".35"/>
+    <!-- makara ve iplik -->
+    <path d="M540 326v-18" stroke-width="1.3"/>
+    <rect x="530" y="292" width="20" height="16" rx="2" fill="#fff"/>
+    <path d="M530 296h20M530 300h20M530 304h20" stroke-width=".8" opacity=".5"/>
+    <path d="M530 300c-24 4-44 12-58 30" stroke-width=".9" opacity=".6"/>
+  </g>
+
+  <!-- ===== Zeminde mezura ve makas ===== -->
+  <g stroke="#1d1d1f" stroke-width="1.3">
+    <!-- mezura rulosu -->
+    <path d="M78 496c30-14 64-20 98-14 18 3 34 2 44-6" stroke-width="7" opacity=".9"/>
+    <path d="M90 491l2 5M104 486l2 5M118 483l1 5M132 481l1 5M146 480v5M160 480v5M174 482v5M188 485v5M202 485v5" stroke="#fff" stroke-width="1"/>
+    <!-- makas -->
+    <g transform="translate(236 522) rotate(-10)">
+      <circle cx="0" cy="0" r="8" fill="#fff"/>
+      <circle cx="18" cy="6" r="8" fill="#fff"/>
+      <path d="M7 -3l46 -10M24 1l30 -12" stroke-width="1.5"/>
+      <circle cx="30" cy="-6" r="1.6" fill="#1d1d1f" stroke="none"/>
+    </g>
+  </g>
+</svg>

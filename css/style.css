@@ -1804,3 +1804,19 @@ body::before {
   .reviews__list--preview .review:nth-child(n+3) { display: none; }
   #revPageList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Atölye / Kişiye özel dikim: çizim ve randevu tek parça ---------- */
+#atolye.split {
+  background: radial-gradient(120% 90% at 30% 40%, #fbfbfc 0%, #efeff1 55%, #e6e6e9 100%);
+  grid-template-columns: 1.15fr 1fr; min-height: 560px; align-items: center;
+}
+#atolye .split__art { display: grid; place-items: center; height: 100%; min-height: 0; padding: clamp(28px, 4vw, 56px) 0 clamp(20px, 3vw, 40px) clamp(20px, 4vw, 56px); }
+#atolye .split__art img { width: 100%; max-width: 640px; height: auto; display: block; }
+#atolye .split__text { background: none; padding-inline-start: clamp(12px, 2vw, 28px); }
+[dir="rtl"] #atolye .split__art { padding-inline: clamp(20px, 4vw, 56px) 0; }
+@media (max-width: 1080px) {
+  #atolye.split { grid-template-columns: 1fr; }
+  #atolye .split__art { padding: 28px 20px 0; }
+  #atolye .split__art img { max-width: 520px; }
+  #atolye .split__text { align-items: center; text-align: center; padding: 8px 24px 44px; }
+}

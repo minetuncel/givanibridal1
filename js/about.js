@@ -19,7 +19,7 @@
     faq: [
       { q: "Gelinlik denemesi için randevu gerekli mi?", a: "Evet. Size özel zaman ayırabilmek için randevuyla çalışıyoruz. Randevuyu sitedeki formdan ya da WhatsApp'tan kolayca alabilirsiniz." },
       { q: "Özel dikim gelinlik ne kadar sürede hazırlanır?", a: "Süre; modelin işçiliğine, kumaşa ve detaylara göre değişir. İlk görüşmede düğün tarihinizi konuşur, size uygun bir takvim belirleriz. Tarihinizden olabildiğince önce iletişime geçmenizi öneririz." },
-      { q: "Hangi gelinlik modelleri var?", a: "Koleksiyonumuzda prenses, balık, A kesim ve sade gelinlik modelleri bulunur. Modelleri sitedeki koleksiyon bölümünden inceleyebilirsiniz." },
+      { q: "Hangi gelinlik modelleri var?", a: "Koleksiyonumuzda prenses, balık, A kesim ve sade gelinlik modelleri bulunur. Modelleri sitedeki Yeni Sezon bölümünden inceleyebilirsiniz." },
       { q: "Gelinlik tadilatı yapıyor musunuz?", a: "Evet. Atölyemizde gelinlik tadilatı ve prova hizmeti veriyoruz." },
       { q: "Atölyeniz nerede?", a: "Atölyemiz İstanbul Fatih'tedir. Açık adres, çalışma saatleri ve yol tarifi sayfanın İletişim bölümünde yer alır." }
     ]

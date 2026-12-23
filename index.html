@@ -89,7 +89,6 @@
 
     <nav class="nav">
       <a href="/hakkimizda" data-open="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r=".6" fill="currentColor"/></svg><span data-i18n="nav.about">Hakkımızda</span></a>
-      <a href="#koleksiyon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2a1.9 1.9 0 1 1 1.9-1.9"/><path d="M12 6.2v1.6L3.6 14.2a1.3 1.3 0 0 0 .8 2.3h15.2a1.3 1.3 0 0 0 .8-2.3L12 7.8"/></svg><span data-i18n="nav.collection">Koleksiyon</span></a>
       <a href="#yeni-sezon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.6 4.4 4.4 1.6-4.4 1.6L12 15.5l-1.6-4.4L6 9.5l4.4-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span data-i18n="nav.newSeason">Yeni Sezon</span></a>
       <a href="#atolye"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="6.5" cy="6.5" r="2.5"/><path d="M8.6 8l11.4 9M8.6 16l11.4-9"/></svg><span data-i18n="nav.atelier">Atölye</span></a>
       <a href="#givani-gelinleri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5.2"/><circle cx="15" cy="14" r="5.2"/><path d="M10.6 5.2L12 3.6l1.4 1.6L12 7.3z"/></svg><span data-i18n="nav.brides">Givani Gelinleri</span></a>
@@ -113,7 +112,6 @@
   <nav class="drawer__nav">
     <a href="/hakkimizda" data-open="about" data-i18n="nav.about">Hakkımızda</a>
     <a href="#blog" data-i18n="blog.title">Blog</a>
-    <a href="#koleksiyon" data-i18n="nav.collection">Koleksiyon</a>
     <a href="#yeni-sezon" data-i18n="nav.newSeason">Yeni Sezon</a>
     <a href="#atolye" data-i18n="nav.atelier">Atölye</a>
     <a href="#givani-gelinleri" data-i18n="nav.brides">Givani Gelinleri</a>
@@ -349,20 +347,8 @@
   </section>
 
   <!-- Kategoriler -->
-  <section class="section" id="koleksiyon" data-sec="view_collection">
-    <div class="wrap">
-      <h2 class="title" data-i18n="nav.collection">Koleksiyon</h2>
-      <div class="cats">
-        <a href="#yeni-sezon" class="cat" data-go="prenses"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#g-ball"/></svg></div><span data-i18n="cat.prenses">Prenses</span></a>
-        <a href="#yeni-sezon" class="cat" data-go="balik"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#g-mermaid"/></svg></div><span data-i18n="cat.balik">Balık</span></a>
-        <a href="#yeni-sezon" class="cat" data-go="akesim"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#g-aline"/></svg></div><span data-i18n="cat.akesim">A Kesim</span></a>
-        <a href="#yeni-sezon" class="cat" data-go="sade"><div class="shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#g-sheath"/></svg></div><span data-i18n="cat.sade">Sade</span></a>
-      </div>
-    </div>
-  </section>
-
   <!-- Ürünler -->
-  <section class="section section--top0" id="yeni-sezon" data-sec="view_new_season">
+  <section class="section" id="yeni-sezon" data-sec="view_new_season">
     <div class="wrap">
       <div class="bar">
         <h2 class="title title--left" data-i18n="nav.newSeason">Yeni Sezon</h2>
@@ -382,7 +368,7 @@
 
   <!-- Atölye -->
   <section class="split" id="atolye" data-sec="view_atelier">
-    <div class="shot split__media"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#g-sleeve"/></svg></div>
+    <div class="split__media split__art"><img src="/assets/atelier.svg" alt="" width="680" height="560" loading="lazy" decoding="async"></div>
     <div class="split__text">
       <h2 data-i18n="split.title">Kişiye özel dikim</h2>
       <p data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
@@ -541,7 +527,6 @@
   <div class="wrap footer__cols">
     <div class="footer__col">
       <h4 data-i18n="footer.store">Mağaza</h4>
-      <a href="#koleksiyon" data-i18n="nav.collection">Koleksiyon</a>
       <a href="#yeni-sezon" data-i18n="nav.newSeason">Yeni Sezon</a>
       <a href="#defile" data-i18n="nav.show">Defile</a>
       <a href="#randevu" data-i18n="nav.booking">Randevu</a>
