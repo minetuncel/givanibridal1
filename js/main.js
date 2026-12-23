@@ -452,7 +452,7 @@
   };
   const blogCover = (p) => p.image
     ? `<img class="bl-card__img" src="${esc(p.image)}" alt="" loading="lazy">`
-    : `<div class="bl-card__img shot"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${esc(p.gown || "g-aline")}"/></svg></div>`;
+    : `<div class="bl-card__img bl-ph" aria-hidden="true"><img src="/assets/brand/givani-white.png" alt="" loading="lazy"></div>`;
   function renderBlog() {
     const list = blogPosts().slice(0, 12);
     $("#blog").hidden = !list.length;
