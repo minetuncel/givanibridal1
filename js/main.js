@@ -884,23 +884,41 @@
   let dragged = false;
   viewer.addEventListener("click", (e) => { if (!dragged && (e.target === viewer || e.target.classList.contains("viewer__slide"))) closeViewer(); });
 
-  // ---- Yakınlaştırma: fotoğrafa tıklayınca / dokununca 2,5 kat büyür; parmak ya da fareyle gezilir ----
-  let zoomImg = null;
-  const setOrigin = (im, x, y) => {
-    const r = im.getBoundingClientRect();
-    const ox = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
-    const oy = Math.min(100, Math.max(0, ((y - r.top) / r.height) * 100));
-    im.style.transformOrigin = ox + "% " + oy + "%";
+  // ---- Yakınlaştırma (Zara / Massimo Dutti gibi): fotoğrafa tıklayınca ekranı dolduracak kadar büyür,
+  //      fare (ya da parmak) nereye giderse fotoğrafın o kısmı yumuşakça gösterilir; tekerlekle yakınlık ayarlanır.
+  //      Yakınlaştırma kendiliğinden kapanmaz; tekrar tıklayınca / dokununca kapanır.
+  let zoomImg = null, zS = 2.5, zCur = { x: 50, y: 50 }, zTgt = { x: 50, y: 50 }, zRaf = 0;
+  const zApply = () => {
+    if (!zoomImg) { zRaf = 0; return; }
+    zCur.x += (zTgt.x - zCur.x) * 0.16; zCur.y += (zTgt.y - zCur.y) * 0.16;
+    zoomImg.style.transformOrigin = zCur.x.toFixed(2) + "% " + zCur.y.toFixed(2) + "%";
+    zRaf = requestAnimationFrame(zApply);
+  };
+  const zAim = (x, y) => {
+    if (!zoomImg) return;
+    const r = zoomImg.getBoundingClientRect();
+    // Ekran (dönüşümsüz kutu) üzerindeki konum yüzdeye çevrilir: kenarlara yaklaşınca fotoğrafın kenarı görünür
+    const base = zoomImg.parentElement.getBoundingClientRect();
+    const w = zoomImg.offsetWidth, h = zoomImg.offsetHeight;
+    const left = base.left + (base.width - w) / 2, top = base.top + (base.height - h) / 2;
+    zTgt.x = Math.min(100, Math.max(0, ((x - left) / w) * 100));
+    zTgt.y = Math.min(100, Math.max(0, ((y - top) / h) * 100));
+    void r;
   };
   function unzoom() {
     if (!zoomImg) return;
     zoomImg.style.transform = ""; zoomImg.style.transformOrigin = "";
     zoomImg = null; viewer.classList.remove("is-zoomed");
+    cancelAnimationFrame(zRaf); zRaf = 0;
   }
   function zoomAt(im, x, y) {
     zoomImg = im; viewer.classList.add("is-zoomed");
-    setOrigin(im, x, y);
-    im.style.transform = "scale(2.5)";
+    // Fotoğraf en az ekran genişliğini dolduracak kadar büyür (en az 2,2 kat)
+    zS = Math.max(2.2, Math.min(4, (innerWidth / im.offsetWidth) * 1.15));
+    zAim(x, y); zCur = { ...zTgt };
+    im.style.transformOrigin = zCur.x + "% " + zCur.y + "%";
+    im.style.transform = "scale(" + zS.toFixed(2) + ")";
+    if (!zRaf) zRaf = requestAnimationFrame(zApply);
     ev("photo_zoom");
   }
   vTrack.addEventListener("click", (e) => {
@@ -909,11 +927,23 @@
     e.stopPropagation();
     if (zoomImg) unzoom(); else zoomAt(im, e.clientX, e.clientY);
   });
-  vTrack.addEventListener("mousemove", (e) => { if (zoomImg) setOrigin(zoomImg, e.clientX, e.clientY); });
-  vTrack.addEventListener("touchmove", (e) => {
-    if (!zoomImg || e.touches.length !== 1) return;
+  vTrack.addEventListener("mousemove", (e) => zAim(e.clientX, e.clientY));
+  vTrack.addEventListener("wheel", (e) => {
+    if (!zoomImg) return;
     e.preventDefault();
-    const t0 = e.touches[0]; setOrigin(zoomImg, t0.clientX, t0.clientY);
+    zS = Math.min(5, Math.max(1.4, zS * (e.deltaY < 0 ? 1.12 : 0.89)));
+    zoomImg.style.transform = "scale(" + zS.toFixed(2) + ")";
+    zAim(e.clientX, e.clientY);
+  }, { passive: false });
+  let zTouch = null;
+  vTrack.addEventListener("touchstart", (e) => { if (zoomImg && e.touches.length === 1) zTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, ox: zTgt.x, oy: zTgt.y }; }, { passive: true });
+  vTrack.addEventListener("touchmove", (e) => {
+    if (!zoomImg || e.touches.length !== 1 || !zTouch) return;
+    e.preventDefault();
+    // Telefonda parmak fotoğrafı sürükler gibi gezdirir
+    const t0 = e.touches[0], w = zoomImg.offsetWidth * zS, h = zoomImg.offsetHeight * zS;
+    zTgt.x = Math.min(100, Math.max(0, zTouch.ox - ((t0.clientX - zTouch.x) / w) * 100 * 1.6));
+    zTgt.y = Math.min(100, Math.max(0, zTouch.oy - ((t0.clientY - zTouch.y) / h) * 100 * 1.6));
   }, { passive: false });
 
   // Sürükleme: yatayda fotoğraflar arasında geçiş (fare), aşağı çekince görünüm kapanır (fare ve dokunmatik)
@@ -1185,40 +1215,82 @@
     setTimeout(openBook, 80);
   }
 
-  // ---- Instagram gibi iki parmakla yakınlaştırma: fotoğraf büyür, parmaklar bırakılınca yerine döner ----
+  // ---- İki parmakla yakınlaştırma (Instagram gibi): parmaklar bırakılınca yakınlık korunur;
+  //      tek parmakla gezilir, iki parmakla yeniden büyütülür/küçültülür, dokununca ya da × ile kapanır ----
   const PINCH_SEL = ".brides-slide img, #productGrid .shot img, .gal-item img, .viewer__slide img, img.bl-card__img";
   let pz = null;
   const tdist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   const tmid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+  const pzApply = () => {
+    pz.clone.style.transform = `translate(${pz.tx}px, ${pz.ty}px) scale(${pz.s})`;
+    pz.layer.style.backgroundColor = `rgba(10,10,11,${pz.locked ? 0.88 : Math.min(0.75, (pz.s - 1) * 0.6)})`;
+  };
+  const pzClose = () => {
+    if (!pz) return;
+    const cur = pz; pz = null;
+    cur.clone.style.transition = "transform .32s cubic-bezier(.2,.7,.2,1)";
+    cur.layer.style.transition = "background-color .32s ease";
+    cur.clone.style.transform = ""; cur.layer.style.backgroundColor = "rgba(10,10,11,0)";
+    cur.layer.classList.remove("is-locked");
+    setTimeout(() => { cur.layer.remove(); cur.img.style.visibility = ""; }, 330);
+  };
+  const pzLock = () => {
+    pz.locked = true; pz.layer.classList.add("is-locked");
+    pz.clone.style.transition = "none";
+    pzApply();
+    ev("photo_pinch");
+  };
   document.addEventListener("touchstart", (e) => {
-    if (pz || e.touches.length !== 2) return;
+    if (pz) {
+      if (e.touches.length >= 2) pz.g = { type: "pinch", d0: tdist(e.touches[0], e.touches[1]), s0: pz.s, m0: tmid(e.touches[0], e.touches[1]), tx0: pz.tx, ty0: pz.ty };
+      else if (pz.locked) pz.g = { type: "pan", x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: pz.tx, ty0: pz.ty, t0: Date.now(), moved: false };
+      return;
+    }
+    if (e.touches.length !== 2) return;
     const img = e.touches[0].target.closest?.(PINCH_SEL) || e.touches[1].target.closest?.(PINCH_SEL);
     if (!img) return;
     if (img.closest(".viewer")) unzoom();
     const r = img.getBoundingClientRect(), m = tmid(e.touches[0], e.touches[1]);
     const layer = document.createElement("div"); layer.className = "pinch-layer";
-    const clone = new Image(); clone.src = img.currentSrc || img.src; clone.className = "pinch-img";
+    const clone = new Image(); clone.src = img.currentSrc || img.src; clone.className = "pinch-img"; clone.alt = "";
     Object.assign(clone.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", objectFit: getComputedStyle(img).objectFit, transformOrigin: (m.x - r.left) + "px " + (m.y - r.top) + "px" });
-    layer.appendChild(clone); document.body.appendChild(layer);
+    const x = document.createElement("button"); x.type = "button"; x.className = "pinch-close"; x.setAttribute("aria-label", t("ui.close"));
+    x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener("click", (ev2) => { ev2.stopPropagation(); pzClose(); });
+    layer.append(clone, x); document.body.appendChild(layer);
     img.style.visibility = "hidden";
-    pz = { img, layer, clone, d0: tdist(e.touches[0], e.touches[1]), m0: m };
+    pz = { img, layer, clone, s: 1, tx: 0, ty: 0, locked: false, g: { type: "pinch", d0: tdist(e.touches[0], e.touches[1]), s0: 1, m0: m, tx0: 0, ty0: 0 } };
   }, { passive: true });
   document.addEventListener("touchmove", (e) => {
-    if (!pz) return;
+    if (!pz || !pz.g) return;
     e.preventDefault();
-    if (e.touches.length < 2) return;
-    const s = Math.min(4, Math.max(1, tdist(e.touches[0], e.touches[1]) / pz.d0)), m = tmid(e.touches[0], e.touches[1]);
-    pz.clone.style.transform = `translate(${m.x - pz.m0.x}px, ${m.y - pz.m0.y}px) scale(${s})`;
-    pz.layer.style.backgroundColor = `rgba(10,10,11,${Math.min(0.75, (s - 1) * 0.6)})`;
+    const g = pz.g;
+    if (g.type === "pinch" && e.touches.length >= 2) {
+      const m = tmid(e.touches[0], e.touches[1]);
+      pz.s = Math.min(5, Math.max(pz.locked ? 0.8 : 1, g.s0 * tdist(e.touches[0], e.touches[1]) / g.d0));
+      pz.tx = g.tx0 + (m.x - g.m0.x); pz.ty = g.ty0 + (m.y - g.m0.y);
+      pzApply();
+    } else if (g.type === "pan" && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - g.x0, dy = e.touches[0].clientY - g.y0;
+      if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true;
+      pz.tx = g.tx0 + dx; pz.ty = g.ty0 + dy;
+      pzApply();
+    }
   }, { passive: false });
   const pinchEnd = (e) => {
-    if (!pz || (e.touches && e.touches.length >= 2)) return;
-    const cur = pz; pz = null;
-    cur.clone.style.transition = "transform .3s cubic-bezier(.2,.7,.2,1)";
-    cur.layer.style.transition = "background-color .3s ease";
-    cur.clone.style.transform = ""; cur.layer.style.backgroundColor = "rgba(10,10,11,0)";
-    setTimeout(() => { cur.layer.remove(); cur.img.style.visibility = ""; }, 310);
-    ev("photo_pinch");
+    if (!pz) return;
+    const g = pz.g;
+    if (e.touches && e.touches.length === 1 && g && g.type === "pinch") {
+      // Bir parmak kalktı: kalan parmakla gezinmeye geçilir
+      if (!pz.locked && pz.s > 1.12) pzLock();
+      if (pz.locked) pz.g = { type: "pan", x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: pz.tx, ty0: pz.ty, t0: 0, moved: true };
+      return;
+    }
+    if (e.touches && e.touches.length) return;
+    pz.g = null;
+    if (!pz.locked) { if (pz.s > 1.12) pzLock(); else pzClose(); }
+    else if (g && g.type === "pan" && !g.moved && Date.now() - g.t0 < 300) pzClose();
+    else if (pz.s < 1.02) pzClose();
   };
   document.addEventListener("touchend", pinchEnd);
   document.addEventListener("touchcancel", pinchEnd);

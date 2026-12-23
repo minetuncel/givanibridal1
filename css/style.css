@@ -2335,3 +2335,17 @@ main { counter-reset: sec; }
 .pinch-img { position: fixed; max-width: none; will-change: transform; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
 .brides-slide img, #productGrid .shot img, .gal-item img, img.bl-card__img { touch-action: pan-x pan-y; }
 #productGrid .shot img, .gal-item img { cursor: zoom-in; }
+
+/* Yakınlaştırma kalıcı: gezinme katmanı */
+.pinch-layer.is-locked { pointer-events: auto; touch-action: none; }
+.pinch-close { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; display: none; place-items: center; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; z-index: 2; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pinch-close svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.pinch-layer.is-locked .pinch-close { display: grid; }
+/* Bilgisayarda büyük görünüm: yakınlaşınca fotoğraf ekranı doldurur, fare ile yumuşak gezinme */
+@media (hover: hover) and (pointer: fine) {
+  .viewer.is-zoomed .viewer__slide img { transition: transform .5s cubic-bezier(.2,.7,.2,1) !important; }
+  .viewer.is-zoomed .viewer__top { position: relative; z-index: 3; }
+  .viewer.is-zoomed { background: rgba(250,250,251,.98) !important; }
+  .viewer.is-zoomed .viewer__top .icon-btn svg { stroke: #111; }
+  .viewer.is-zoomed .viewer__count { color: rgba(0,0,0,.55); }
+}
