@@ -117,8 +117,8 @@
     const more = $("#gridMore");
     grid.classList.toggle("is-collapsed", !gridOpen);
     const hiddenSome = $$(".card", grid).some((c) => getComputedStyle(c).display === "none");
-    more.hidden = !gridOpen && !hiddenSome;
-    more.textContent = t(gridOpen ? "grid.less" : "gal.all");
+    more.hidden = gridOpen || !hiddenSome;   // üstte yalnızca "Tümünü gör"
+    $("#gridLess").hidden = !gridOpen;       // açıkken "Daha az göster" listenin altında
   };
   const renderGrid = () => {
     const list = PRODUCTS.filter((p) => filter === "all" || p.cat === filter);
@@ -127,10 +127,10 @@
     $$(".tab").forEach((tb) => tb.classList.toggle("is-active", tb.dataset.filter === filter));
     gridMoreSync();
   };
-  $("#gridMore").addEventListener("click", () => {
-    gridOpen = !gridOpen; gridMoreSync();
-    if (!gridOpen) $("#yeni-sezon").scrollIntoView({ behavior: "smooth", block: "start" });
-    else ev("grid_all");
+  $("#gridMore").addEventListener("click", () => { gridOpen = true; gridMoreSync(); ev("grid_all"); });
+  $("#gridLess").addEventListener("click", () => {
+    gridOpen = false; gridMoreSync();
+    $("#yeni-sezon").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   addEventListener("resize", () => { clearTimeout(gridMoreSync.t); gridMoreSync.t = setTimeout(gridMoreSync, 150); });
   $$(".tab").forEach((tb) => tb.addEventListener("click", () => { filter = tb.dataset.filter; renderGrid(); }));
