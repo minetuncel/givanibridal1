@@ -2266,3 +2266,7 @@ main { counter-reset: sec; }
 .drawer__nav { border-top: 0 !important; }
 .drawer__nav .drawer__book { justify-content: center !important; text-align: center; padding: 0 !important; }
 .drawer__nav .drawer__book::after, .drawer__nav .drawer__book svg { display: none !important; }
+
+/* Kapak videosu: arkadaki stüdyo "zemin" şeridi kaldırıldı, geçiş pürüzsüz */
+.hero__stage.shot, .hero__stage { background: linear-gradient(180deg, #4a4a4e 0%, #3e3e41 55%, #343437 100%) !important; }
+.hero__stage.shot::before { display: none !important; }
