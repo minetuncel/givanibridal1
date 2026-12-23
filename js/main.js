@@ -919,6 +919,11 @@
     }), { rootMargin: "-45% 0px -50% 0px" });
     secs.forEach((s) => navObs.observe(s));
     addEventListener("scroll", () => { if (scrollY < 200) navLinks.forEach((a) => a.classList.remove("is-active")); }, { passive: true });
+    // Üst menü: kapak üzerinde şeffaf, aşağı inince buzlu cam
+    const setScrolled = () => document.documentElement.classList.toggle("is-scrolled", scrollY > 24);
+    addEventListener("scroll", setScrolled, { passive: true }); setScrolled();
+    const setHH = () => document.documentElement.style.setProperty("--hh", ($(".header")?.offsetHeight || 64) + "px");
+    addEventListener("resize", setHH); setHH();
   }
 
   // ================= GİRİŞ EKRANI =================

@@ -1871,3 +1871,200 @@ body::before {
   .nav a { font-size: 12px; }
   .header__actions .icon-btn { width: 34px; }
 }
+
+/* =====================================================================
+   COUTURE GÖRÜNÜMÜ — moda evi sitelerinden esinlenen sade, keskin, editoryal düzen
+   (siyah · gri · beyaz; Questrial; italik yok)
+   ===================================================================== */
+:root {
+  --bg: #f2f2f3;
+  --hair: #d5d5d9;
+  --hair-2: #e3e3e6;
+  --ink: #111112;
+  --muted: #727276;
+  --r: 2px;                       /* köşe yuvarlaklığı: neredeyse keskin */
+  --slow: cubic-bezier(.19, 1, .22, 1);
+}
+body { background: var(--bg); -webkit-font-smoothing: antialiased; }
+::selection { background: #111; color: #fff; }
+
+/* ---- Küçük üst başlık (eyebrow): 01 ── KOLEKSİYON ---- */
+.eyebrow {
+  display: flex; align-items: center; gap: 14px; margin: 0 0 18px;
+  font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); line-height: 1;
+}
+.eyebrow__n { color: var(--ink); letter-spacing: .12em; }
+.eyebrow__n::after { content: ""; display: inline-block; width: 44px; height: 1px; margin-inline-start: 14px; vertical-align: middle; background: var(--ink); opacity: .55; }
+.hgroup { display: flex; flex-direction: column; }
+[dir="rtl"] .eyebrow { letter-spacing: 0; }
+
+/* ---- Başlıklar: büyük, ince, editoryal ---- */
+.title { font-weight: 400 !important; letter-spacing: -.03em !important; line-height: 1 !important; font-size: clamp(38px, 5vw, 76px) !important; }
+.title::after { display: none !important; }
+[dir="rtl"] .title { letter-spacing: 0 !important; line-height: 1.2 !important; }
+.section { padding-block: clamp(72px, 10vw, 150px); }
+.bar { border-bottom: 1px solid var(--hair) !important; padding-bottom: 26px !important; margin-bottom: 36px !important; align-items: flex-end; }
+
+/* ---- Butonlar: köşeli, büyük harf, aralıklı ---- */
+.btn, .btn--outline, .careers__btn {
+  border-radius: var(--r) !important;
+  min-height: 50px; padding: 0 34px !important;
+  font-size: 12px !important; letter-spacing: .2em !important; text-transform: uppercase; font-weight: 400 !important;
+  box-shadow: none !important; backdrop-filter: none !important;
+  transition: background-color .5s var(--slow), color .5s var(--slow), border-color .5s var(--slow) !important;
+}
+.btn:not(.btn--outline):not(.careers__btn):not(.contact__wa) { background: var(--ink) !important; border: 1px solid var(--ink) !important; color: #fff !important; }
+.btn:not(.btn--outline):not(.careers__btn):not(.contact__wa):hover { background: transparent !important; color: var(--ink) !important; }
+.btn--outline { background: transparent !important; border: 1px solid var(--ink) !important; color: var(--ink) !important; }
+.btn--outline:hover { background: var(--ink) !important; color: #fff !important; }
+[dir="rtl"] .btn { letter-spacing: 0 !important; }
+
+/* ---- Üst menü: kapak üzerinde şeffaf, aşağı inince buzlu cam ---- */
+.header { transition: background-color .6s var(--slow), border-color .6s var(--slow), backdrop-filter .6s; }
+html:not(.is-scrolled) .header { background: transparent !important; border-bottom-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.is-scrolled .header { background: rgba(246,246,247,.88) !important; border-bottom: 1px solid rgba(0,0,0,.07) !important; }
+@media (min-width: 1081px) {
+  .nav a { text-transform: uppercase; font-size: 11px !important; letter-spacing: .16em; color: var(--ink); }
+  .nav a svg { width: 15px !important; height: 15px !important; stroke-width: 1.3 !important; }
+  .nav a::after { height: 1px; }
+  [dir="rtl"] .nav a { letter-spacing: 0; font-size: 13px !important; }
+}
+@media (min-width: 1081px) and (max-width: 1399px) { .nav a { letter-spacing: .1em; font-size: 10.5px !important; } }
+@media (min-width: 1081px) and (max-width: 1239px) { .nav a { letter-spacing: .04em; } }
+
+/* ---- Kapak: başlığın arkasına uzanır, tam ekran ---- */
+.hero { margin-top: calc(-1 * var(--hh, 64px)); }
+.hero__stage { height: 100vh !important; height: 100svh !important; min-height: 560px; -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%) !important; mask-image: linear-gradient(180deg, #000 86%, transparent 100%) !important; }
+.hero__text { gap: 26px !important; }
+.hero__kicker { margin: 0; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--ink); }
+[dir="rtl"] .hero__kicker { letter-spacing: 0; font-size: 14px; }
+.hero__scroll { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); opacity: .7; }
+.hero__scroll i { display: block; width: 1px; height: 48px; background: linear-gradient(180deg, var(--ink) 50%, transparent 50%); background-size: 1px 96px; animation: heroLine 2.4s var(--slow) infinite; }
+@keyframes heroLine { from { background-position: 0 -48px; } to { background-position: 0 48px; } }
+@media (prefers-reduced-motion: reduce) { .hero__scroll i { animation: none; background: var(--ink); } }
+
+/* ---- Köşeler: her yerde keskin ---- */
+.card .shot, .card img, .card .media, .cat .shot, .brides-slide, .brides-slide img, .brides-slide::after, .brides-slide .shot,
+.split, .show, .atelier-book, .careers__card, .careers__card::before, .careers__card::after, .map, .map iframe,
+.footer__col, .contact__info dl > div, .contact__wa, .review, .bl-card__img, .bl-ph, .type__box, .book-model,
+.booking__form input, .booking__form select, .contact__form input, .contact__form textarea,
+.jf__field input:not([type=file]), .jf__field select, .jf__field textarea,
+.modal, .modal__box, .kvkk-layer .kvkk-modal, .gallery__item, .gal-item, .gal-grid .brides-slide, .gal-grid .brides-slide img,
+.viewer__slide img, .svc, .toast, .search__box, .tab, .chip, .brides-sec__btn, .rail-nav .brides-sec__btn, .card__add, .fav {
+  border-radius: var(--r) !important;
+}
+.gal-grid .brides-slide img { clip-path: none !important; }
+
+/* ---- Gölgeler: yok; yerine ince çizgiler ---- */
+.card .shot, .brides-slide, .split, .show, .atelier-book, .careers__card, .map, .footer__col, .contact__info dl > div, .review, .bl-card__img, .bl-ph {
+  box-shadow: none !important;
+}
+.atelier-book, .map { border: 1px solid var(--hair-2); }
+
+/* ---- Yeni Sezon: sekmeler ince yazı, alt çizgiyle ---- */
+.tabs { gap: 26px !important; }
+.tab { background: none !important; padding: 8px 0 !important; min-height: 0 !important; border: 0 !important; color: var(--muted) !important;
+  font-size: 11.5px !important; letter-spacing: .2em; text-transform: uppercase; position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform .5s var(--slow); }
+.tab:hover { color: var(--ink) !important; }
+.tab.is-active { color: var(--ink) !important; }
+.tab.is-active::after { transform: none; }
+[dir="rtl"] .tab { letter-spacing: 0; font-size: 14px !important; }
+
+/* Ürün kartları */
+.grid { row-gap: clamp(36px, 4vw, 56px) !important; }
+.card h3 { font-size: 12.5px !important; font-weight: 400 !important; letter-spacing: .18em; text-transform: uppercase; margin-top: 16px; }
+.card__cat { font-size: 13px !important; letter-spacing: .04em; }
+.card .shot { transition: filter .8s var(--slow); }
+.card:hover .shot { filter: brightness(1.08); }
+.card__add { text-transform: uppercase; letter-spacing: .16em; font-size: 11px !important; }
+.fav { background: transparent !important; box-shadow: none !important; }
+[dir="rtl"] .card h3 { letter-spacing: 0; font-size: 15px !important; }
+
+/* Gelinler / Defile şeritleri: ince paspartu */
+.brides-slide { background: #fff !important; box-shadow: 0 0 0 1px var(--hair-2) !important; }
+.rail-nav .brides-sec__btn { background: transparent !important; border: 1px solid var(--hair) !important; width: 48px !important; height: 48px !important; transition: background .5s var(--slow), border-color .5s var(--slow); }
+.rail-nav .brides-sec__btn:hover:not(:disabled) { background: var(--ink) !important; border-color: var(--ink) !important; color: #fff; }
+.rail-nav { gap: 8px !important; margin-top: 28px !important; }
+
+/* Kişiye özel dikim + randevu */
+.atelier-book { background: linear-gradient(180deg, #fafafa, #efeff1) !important; }
+.atelier-book__head h2 { font-weight: 400 !important; letter-spacing: -.03em !important; font-size: clamp(38px, 5vw, 76px) !important; }
+.atelier-book__label { display: none; }
+.type__box { background: rgba(255,255,255,.7) !important; border: 1px solid var(--hair) !important; box-shadow: none !important; }
+.type input:checked + .type__box { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink) !important; }
+.type__box strong { font-weight: 400 !important; }
+
+/* Form alanları: ince çerçeveli, köşeli */
+.booking__form input, .booking__form select, .contact__form input, .contact__form textarea,
+.jf__field input:not([type=file]), .jf__field select, .jf__field textarea {
+  background-color: rgba(255,255,255,.75) !important; border: 1px solid var(--hair) !important; box-shadow: none !important;
+  transition: border-color .4s var(--slow), background-color .4s var(--slow);
+}
+.booking__form input:focus, .booking__form select:focus, .contact__form input:focus, .contact__form textarea:focus { border-color: var(--ink) !important; background-color: #fff !important; }
+
+/* Hizmetler */
+.services .svc { padding-block: 26px !important; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; border-image: none !important; border-top: 1px solid var(--ink) !important; }
+[dir="rtl"] .services .svc { letter-spacing: 0; font-size: 15px; }
+
+/* Yorumlar */
+.review { background: transparent !important; border: 1px solid var(--hair); padding: 30px !important; }
+.review blockquote { font-size: 17px !important; line-height: 1.7 !important; }
+.review__avatar { border-radius: 50%; background: var(--ink) !important; }
+#panel-rev .review { background: rgba(255,255,255,.5) !important; }
+
+/* İletişim kartları: sade, çizgili */
+.contact__info dl > div { background: transparent !important; border: 0 !important; border-top: 1px solid var(--hair) !important; }
+.contact__info dl > div:last-child { border-bottom: 1px solid var(--hair) !important; }
+.contact__info dt { letter-spacing: .24em !important; font-size: 11px !important; }
+.contact__wa { border-radius: var(--r) !important; box-shadow: none !important; letter-spacing: .14em; text-transform: uppercase; font-size: 12.5px !important; }
+
+/* Blog */
+.bl-card h3 { font-weight: 400 !important; letter-spacing: -.01em; }
+
+/* Kariyer */
+.careers__card { background: var(--ink) !important; }
+.careers__card h2 { font-weight: 400 !important; letter-spacing: -.02em; }
+.careers__btn { background: #fff !important; color: var(--ink) !important; border: 1px solid #fff !important; }
+.careers__btn:hover { background: transparent !important; color: #fff !important; }
+
+/* Alt bilgi: kartlar yerine ince çizgili sütunlar */
+.footer { background: var(--bg) !important; border-top: 1px solid var(--hair) !important; }
+.footer__col { background: transparent !important; border: 0 !important; padding: 0 !important; }
+.footer__col h4 { font-size: 11px !important; letter-spacing: .26em !important; font-weight: 400 !important; color: var(--ink) !important; border-bottom: 1px solid var(--ink) !important; padding-bottom: 14px !important; }
+.footer__col > a, .footer__col > button { border-bottom: 1px solid var(--hair-2); border-radius: 0 !important; }
+.footer__col a:hover, .footer__col button:hover { background: transparent !important; }
+
+/* Yumuşak, ağır akan beliriş */
+.rv { transition-duration: 1.1s !important; transition-timing-function: var(--slow) !important; }
+
+/* Pencereler */
+.gallery__title, .modal__head h3 { font-weight: 400 !important; letter-spacing: -.01em; }
+
+@media (max-width: 760px) {
+  .title, .atelier-book__head h2 { font-size: clamp(34px, 10vw, 44px) !important; }
+  .eyebrow { margin-bottom: 14px; }
+  .eyebrow__n::after { width: 28px; }
+  .tabs { gap: 18px !important; overflow-x: auto; scrollbar-width: none; }
+  .bar { margin-bottom: 26px !important; }
+  .hero__scroll { display: none; }
+  .atelier-book__head .eyebrow { justify-content: center; }
+}
+
+.atelier-book__head .eyebrow { font-size: 11.5px; margin: 0 0 18px; color: var(--muted); }
+@media (max-width: 760px) {
+  .tabs { flex-wrap: nowrap !important; justify-content: flex-start !important; width: 100%; }
+  .tab { flex: none; }
+  .hero__kicker { letter-spacing: .2em; font-size: 11px; padding-inline: 24px; line-height: 1.7; }
+}
+/* Bölüm numaraları otomatik: gizli bölüm (ör. henüz yorum yoksa) atlanır */
+main { counter-reset: sec; }
+.eyebrow { counter-increment: sec; }
+.eyebrow__n::before { content: counter(sec, decimal-leading-zero); }
+/* Hakkımızda ve Blog sayfaları: aynı couture dil */
+.ap-back { border-radius: var(--r) !important; box-shadow: none !important; background: transparent !important; border: 1px solid var(--hair) !important; text-transform: uppercase; letter-spacing: .18em; font-size: 11px !important; }
+.ap-back:hover { border-color: var(--ink) !important; }
+.ap-head { background: rgba(242,242,243,.9) !important; border-bottom-color: var(--hair-2) !important; }
+.ap-head nav a { text-transform: uppercase; letter-spacing: .18em; font-size: 11px !important; }
+.ap h1, .bl-head h1, .bl-post h1 { font-weight: 400 !important; letter-spacing: -.03em !important; }
+@media (min-width: 1400px) and (max-width: 1599px) { .nav a { letter-spacing: .1em; } }
