@@ -196,8 +196,7 @@
       // Model için randevu: randevu bölümüne gider, seçilen model randevuya eklenir
       bookModel = d.bookmodel;
       renderBookModel();
-      closeAll();
-      $("#randevu").scrollIntoView({ behavior: "smooth", block: "start" });
+      openBook();
       ev("book_click", { p: d.bookmodel });
     }
     else if (d.open) { if (el.tagName === "A") e.preventDefault(); openLayer(d.open); }
@@ -236,7 +235,28 @@
     setDrawer(false);
     closeLangMenu();
     lastFocus?.focus?.({ preventScroll: true });
+    setTimeout(returnBook, 380);
   };
+
+  // ---- Randevu sayfası: aynı form, açılınca pencereye taşınır, kapanınca yerine döner ----
+  const bookEl = document.getElementById("randevu");
+  const bookHome = { parent: bookEl.parentNode, next: bookEl.nextSibling };
+  function returnBook() {
+    const p = document.getElementById("panel-book");
+    if (p && p.hidden && bookEl.parentNode !== bookHome.parent) bookHome.parent.insertBefore(bookEl, bookHome.next);
+  }
+  function openBook() {
+    openLayer("book");
+    document.getElementById("bookSlot").appendChild(bookEl);
+    ev("book_page");
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href="#randevu"], a[href="/#randevu"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation();
+    if (a.dataset.book) setType(a.dataset.book);
+    openBook();
+  }, true);
 
   const LAYER_EVENTS = { show: "gallery_open", size: "size_guide_open", job: "job_open", about: "about_open", post: "blog_open" };
   const openLayer = (name) => {
@@ -1108,6 +1128,12 @@
     if (y == null || isNaN(y)) return;
     $$(".rv").forEach((el) => el.classList.add("in"));
     requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: "instant" })));
+  }
+
+  // Başka sayfadan "/#randevu" ile gelindiyse randevu sayfası açılır
+  if (location.hash === "#randevu") {
+    history.replaceState(null, "", location.pathname + location.search);
+    setTimeout(openBook, 80);
   }
 
   // Ziyaret kaydı ve "şu an sitede" sayacı
