@@ -272,16 +272,47 @@
   <div class="modal__body"><div class="about" id="aboutBody"></div></div>
 </div>
 
-<!-- Randevu: menüden tıklanınca Hakkımızda gibi ayrı sayfa olarak açılır (form aynı form, buraya taşınır) -->
-<div class="modal about-modal book-modal" id="panel-book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
-  <div class="modal__head">
-    <span class="about-modal__brand"><img src="/assets/brand/givani-black.png" alt="Givani" width="499" height="221"></span>
-    <button class="icon-btn" data-close aria-label="Kapat" data-i18n-aria="ui.close"><svg><use href="#i-close"/></svg></button>
+<!-- Randevu sayfası: Kişiye özel dikim + randevu formu (menüden ya da "Randevu Al" ile açılır) -->
+<div class="gallery book-page" id="panel-book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" hidden>
+  <div class="wrap gallery__head">
+    <button class="gallery__exit" data-close><span class="gallery__back" aria-hidden="true"><svg><use href="#i-back"/></svg></span><span class="gallery__title" id="bookTitle" data-i18n="nav.booking">Randevu</span></button>
   </div>
-  <div class="modal__body">
-    <h2 class="about__title book-modal__title" id="bookTitle" data-i18n="nav.booking">Randevu</h2>
-    <p class="book-modal__lead" data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
-    <div id="bookSlot"></div>
+  <div class="book-page__body">
+  <section class="atelier-book" id="atolye" data-sec="view_atelier">
+      <div class="atelier-book__art" aria-hidden="true"><img src="/assets/atelier.svg" alt="" width="680" height="560" loading="lazy" decoding="async"></div>
+      <div class="atelier-book__in">
+        <div class="atelier-book__head">
+          <h2 data-i18n="split.title">Kişiye özel dikim</h2>
+          <p data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
+        </div>
+      <div class="booking atelier-book__form" id="randevu" data-sec="view_booking">
+          <h3 class="atelier-book__label" data-i18n="nav.booking">Randevu</h3>
+          <div class="types" role="radiogroup" aria-label="Randevu türü" data-i18n-aria="book.typeLabel">
+            <label class="type">
+              <input type="radio" name="bookType" value="deneme" checked>
+              <span class="type__box"><strong data-i18n="type.deneme">Gelinlik Deneme</strong><span data-i18n="type.denemeDesc">Koleksiyondan modelleri deneyin</span></span>
+            </label>
+            <label class="type">
+              <input type="radio" name="bookType" value="prova">
+              <span class="type__box"><strong data-i18n="type.prova">Özel Dikim Prova</strong><span data-i18n="type.provaDesc">Size özel dikilen gelinliğin provası</span></span>
+            </label>
+          </div>
+          <p class="book-model" id="bookModel" hidden></p>
+          <form class="booking__form" id="bookingForm">
+            <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="text" placeholder="Ad Soyad" aria-label="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
+            <input type="tel" placeholder="Telefon" aria-label="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone" required>
+            <input type="date" id="bookDate" aria-label="Tarih" data-i18n-aria="form.date" required>
+            <select id="bookTime" aria-label="Saat" data-i18n-aria="form.time" required>
+              <option value="" disabled selected>Saat</option>
+            </select>
+            <button type="submit" class="btn" data-i18n="form.send">Gönder</button>
+            <label class="kvkk-check"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
+          </form>
+          <p class="booking__ok" id="bookingOk" hidden></p>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -411,41 +442,7 @@
   </section>
 
   <!-- Atölye -->
-  <section class="atelier-book" id="atolye" data-sec="view_atelier">
-    <div class="atelier-book__art" aria-hidden="true"><img src="/assets/atelier.svg" alt="" width="680" height="560" loading="lazy" decoding="async"></div>
-    <div class="atelier-book__in">
-      <div class="atelier-book__head">
-        <h2 data-i18n="split.title">Kişiye özel dikim</h2>
-        <p data-i18n="split.text">Ölçünüze göre, atölyemizde.</p>
-      </div>
-    <div class="booking atelier-book__form" id="randevu" data-sec="view_booking">
-        <h3 class="atelier-book__label" data-i18n="nav.booking">Randevu</h3>
-        <div class="types" role="radiogroup" aria-label="Randevu türü" data-i18n-aria="book.typeLabel">
-          <label class="type">
-            <input type="radio" name="bookType" value="deneme" checked>
-            <span class="type__box"><strong data-i18n="type.deneme">Gelinlik Deneme</strong><span data-i18n="type.denemeDesc">Koleksiyondan modelleri deneyin</span></span>
-          </label>
-          <label class="type">
-            <input type="radio" name="bookType" value="prova">
-            <span class="type__box"><strong data-i18n="type.prova">Özel Dikim Prova</strong><span data-i18n="type.provaDesc">Size özel dikilen gelinliğin provası</span></span>
-          </label>
-        </div>
-        <p class="book-model" id="bookModel" hidden></p>
-        <form class="booking__form" id="bookingForm">
-          <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <input type="text" placeholder="Ad Soyad" aria-label="Ad Soyad" data-i18n-placeholder="form.name" data-i18n-aria="form.name" required>
-          <input type="tel" placeholder="Telefon" aria-label="Telefon" data-i18n-placeholder="form.phone" data-i18n-aria="form.phone" required>
-          <input type="date" id="bookDate" aria-label="Tarih" data-i18n-aria="form.date" required>
-          <select id="bookTime" aria-label="Saat" data-i18n-aria="form.time" required>
-            <option value="" disabled selected>Saat</option>
-          </select>
-          <button type="submit" class="btn" data-i18n="form.send">Gönder</button>
-          <label class="kvkk-check"><input type="checkbox" name="kvkk" required><span><span data-i18n="kvkk.consent">Bilgilerimin yalnızca bana geri dönüş yapılması amacıyla işlenmesini kabul ediyorum.</span> <button type="button" class="kvkk-link" data-kvkk data-i18n="kvkk.link">KVKK Aydınlatma Metni</button></span></label>
-        </form>
-        <p class="booking__ok" id="bookingOk" hidden></p>
-      </div>
-    </div>
-  </section>
+
 
 
   <!-- Givani Gelinleri: sayfada kendiliğinden dönen fotoğraf şeridi -->

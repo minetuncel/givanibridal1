@@ -2295,3 +2295,14 @@ main { counter-reset: sec; }
 
 /* Yeni Sezon: fotoğrafa dokununca büyür */
 #productGrid .card .shot img { cursor: zoom-in; }
+
+/* Randevu sayfası: Kişiye özel dikim bloğu tam sayfa */
+#panel-book { background: var(--bg); }
+#panel-book .gallery__head { background: rgba(242,242,243,.9); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom-color: rgba(0,0,0,.06); }
+.book-page__body { padding: clamp(16px, 3vw, 40px) 0 clamp(28px, 4vw, 56px); }
+.book-page__body .atelier-book { margin: 0 auto !important; min-height: calc(100vh - 160px); min-height: calc(100svh - 160px); display: flex; align-items: center; }
+.book-page__body .atelier-book__in { width: 100%; }
+@media (max-width: 760px) {
+  .book-page__body { padding: 10px 0 20px; }
+  .book-page__body .atelier-book { min-height: 0; }
+}

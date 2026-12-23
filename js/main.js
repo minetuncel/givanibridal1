@@ -244,23 +244,17 @@
     setDrawer(false);
     closeLangMenu();
     lastFocus?.focus?.({ preventScroll: true });
-    setTimeout(returnBook, 380);
   };
 
-  // ---- Randevu sayfası: aynı form, açılınca pencereye taşınır, kapanınca yerine döner ----
-  const bookEl = document.getElementById("randevu");
-  const bookHome = { parent: bookEl.parentNode, next: bookEl.nextSibling };
-  function returnBook() {
-    const p = document.getElementById("panel-book");
-    if (p && p.hidden && bookEl.parentNode !== bookHome.parent) bookHome.parent.insertBefore(bookEl, bookHome.next);
-  }
+  // ---- Randevu sayfası: Kişiye özel dikim + form, tam sayfa olarak açılır ----
   function openBook() {
     openLayer("book");
-    document.getElementById("bookSlot").appendChild(bookEl);
+    const pnl = document.getElementById("panel-book");
+    pnl.scrollTop = 0;
     ev("book_page");
   }
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href="#randevu"], a[href="/#randevu"]');
+    const a = e.target.closest('a[href="#randevu"], a[href="/#randevu"], a[href="#atolye"], a[href="/#atolye"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
     e.preventDefault(); e.stopPropagation();
     if (a.dataset.book) setType(a.dataset.book);
@@ -1140,7 +1134,7 @@
   }
 
   // Başka sayfadan "/#randevu" ile gelindiyse randevu sayfası açılır
-  if (location.hash === "#randevu") {
+  if (location.hash === "#randevu" || location.hash === "#atolye") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(openBook, 80);
   }
