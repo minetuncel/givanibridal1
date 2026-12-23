@@ -3,6 +3,15 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
+  // Sayfa yenilenince (F5 / yenile) her zaman en baştan başlar
+  const NAV_TYPE = (() => { try { return performance.getEntriesByType("navigation")[0]?.type || ""; } catch { return ""; } })();
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (NAV_TYPE === "reload") {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    scrollTo({ top: 0, behavior: "instant" });
+    addEventListener("load", () => scrollTo({ top: 0, behavior: "instant" }));
+  }
+
   // İçerik: önce dosyadaki yedek veriler, sonra yönetim panelinden gelen güncel veriler
   let PRODUCTS = (window.GIVANI_PRODUCTS || []).map((p) => ({ ...p, id: String(p.id) }));
   let SHOW = window.GIVANI_SHOW || { year: new Date().getFullYear(), images: [] };
@@ -1095,6 +1104,7 @@
       const nav = performance.getEntriesByType("navigation")[0];
       if (nav && nav.type === "back_forward") y = Number(sessionStorage.getItem("gv_scroll"));
     } catch {}
+    if (NAV_TYPE === "reload") { scrollTo({ top: 0, behavior: "instant" }); return; }
     if (y == null || isNaN(y)) return;
     $$(".rv").forEach((el) => el.classList.add("in"));
     requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: "instant" })));
