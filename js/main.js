@@ -147,7 +147,16 @@
   grid.addEventListener("click", (e) => {
     if (e.target.closest("button")) return;
     const card = e.target.closest(".card");
-    if (card) ev("product_click", { p: card.dataset.id });
+    if (!card) return;
+    ev("product_click", { p: card.dataset.id });
+    // Fotoğrafa dokununca büyük görünümde açılır; aynı kategorideki fotoğraflar arasında kaydırılabilir
+    if (e.target.closest(".shot img")) {
+      const withImg = PRODUCTS.filter((p) => (filter === "all" || p.cat === filter) && p.image);
+      const i = withImg.findIndex((p) => p.id === card.dataset.id);
+      if (i < 0) return;
+      const list = withImg.map((p) => ({ src: p.image, alt: prodName(p) }));
+      openViewer(i, list, (n) => list[n]?.alt || "", "product_photo");
+    }
   });
 
   // ================= FAVORİ & SEPET =================

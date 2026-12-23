@@ -2292,3 +2292,6 @@ main { counter-reset: sec; }
   .book-modal .booking__form input[type="text"], .book-modal .booking__form input[type="tel"] { grid-column: 1 / -1; }
   .book-modal .types { grid-template-columns: 1fr; }
 }
+
+/* Yeni Sezon: fotoğrafa dokununca büyür */
+#productGrid .card .shot img { cursor: zoom-in; }
