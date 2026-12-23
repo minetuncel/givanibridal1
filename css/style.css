@@ -2199,3 +2199,5 @@ main { counter-reset: sec; }
   .nav a.nav__ico { width: 36px; height: 36px; }
   .header__book { padding: 0 16px !important; }
 }
+/* Yazılı ana bölümler: yalnızca yazı (simgesiz) */
+@media (min-width: 1081px) { .nav a.nav__txt svg { display: none !important; } .nav a.nav__txt { gap: 0 !important; font-size: 13px !important; } }
