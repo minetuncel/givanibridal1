@@ -2272,4 +2272,4 @@ main { counter-reset: sec; }
 .hero__stage.shot::before { display: none !important; }
 
 .grid-less-wrap { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 44px); }
-.grid-less-wrap:has(#gridLess[hidden]) { display: none; }
+.grid-less-wrap:has(#gridLess[hidden]):has(#gridMore[hidden]) { display: none; }
