@@ -2349,3 +2349,7 @@ main { counter-reset: sec; }
   .viewer.is-zoomed .viewer__top .icon-btn svg { stroke: #111; }
   .viewer.is-zoomed .viewer__count { color: rgba(0,0,0,.55); }
 }
+
+/* Hizmetler: çizgiler kaldırıldı */
+.services .svc, .svc { border: 0 !important; border-top: 0 !important; border-image: none !important; box-shadow: none !important; }
+.services .svc::before, .services .svc::after { display: none !important; }
