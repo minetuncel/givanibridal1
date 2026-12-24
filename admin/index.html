@@ -383,17 +383,15 @@
 </div>
 
 <!-- Model düzenleme -->
-<dialog class="dlg" id="productDlg">
+<dialog class="dlg dlg--wide" id="productDlg">
   <form method="dialog" class="form" id="productForm">
     <header class="dlg__head"><h3 id="productDlgTitle">Model</h3><button class="icon-btn" value="cancel" formnovalidate aria-label="Kapat"><svg><use href="#i-close"/></svg></button></header>
     <div class="dlg__body">
-      <div class="pimg">
-        <div class="pimg__box" id="pimgBox"></div>
-        <div class="pimg__actions">
-          <label class="btn btn--outline">Fotoğraf seç<input type="file" id="pimgInput" accept="image/*" hidden></label>
-          <button type="button" class="btn btn--ghost" id="pimgRemove">Fotoğrafı kaldır</button>
-        </div>
-      </div>
+      <fieldset class="field">
+        <legend>Fotoğraflar <small>en fazla 5 · ilk fotoğraf kapak olur · oklarla sırala</small></legend>
+        <div class="pimgs" id="pimgs"></div>
+        <input type="file" id="pimgInput" accept="image/*" multiple hidden>
+      </fieldset>
       <label class="field"><span>Model adı</span><input name="name" maxlength="80" placeholder="Boş bırakılırsa 'Model Adı' görünür"></label>
       <div class="row2">
         <label class="field"><span>Kategori</span>
@@ -401,6 +399,19 @@
         </label>
         <label class="field"><span>Fiyat (₺) <small>boş = gösterme</small></span><input name="price" type="number" min="0" step="1"></label>
       </div>
+      <label class="field"><span>Model hakkında <small>model sayfasında görünür</small></span><textarea name="desc" rows="4" maxlength="2000" placeholder="Örn. Fransız dantel korse, el işi boncuk detayları ve katlı tül eteğiyle romantik bir prenses model."></textarea></label>
+      <fieldset class="field">
+        <legend>Model özellikleri <small>boş bırakılan satır görünmez</small></legend>
+        <div class="row3 row3--eq">
+          <label class="field"><span>Kumaş</span><input name="fabric" maxlength="80" placeholder="Örn. Fransız dantel, tül"></label>
+          <label class="field"><span>Yaka</span><input name="neckline" maxlength="80" placeholder="Örn. Kalp yaka"></label>
+          <label class="field"><span>Kol</span><input name="sleeve" maxlength="80" placeholder="Örn. Uzun dantel kol"></label>
+          <label class="field"><span>Sırt</span><input name="back" maxlength="80" placeholder="Örn. Düğmeli dekolte"></label>
+          <label class="field"><span>Kuyruk</span><input name="train" maxlength="80" placeholder="Örn. 1,5 m kuyruk"></label>
+          <label class="field"><span>Renk</span><input name="color" maxlength="80" placeholder="Örn. Kırık beyaz"></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Öne çıkanlar <small>her satır bir madde, en fazla 8</small></span><textarea name="highlights" rows="3" maxlength="1200" placeholder="El işi boncuk işleme&#10;Çıkarılabilir tül pelerin"></textarea></label>
       <fieldset class="field"><legend>Fotoğraf yokken gösterilecek çizim</legend><div class="gowns" id="gownPick"></div></fieldset>
       <label class="check"><input type="checkbox" name="visible" checked> Sitede göster</label>
     </div>

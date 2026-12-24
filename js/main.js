@@ -109,9 +109,20 @@
   const grid = $("#productGrid");
   let filter = "all";
 
+  // Modelin fotoğrafları (en fazla 5; ilk fotoğraf kapak)
+  const pImgs = (p) => [...new Set([...(Array.isArray(p.images) ? p.images : []), p.image].filter(Boolean))].slice(0, 5);
+  // Kart görseli: birden çok fotoğraf varsa kaydırılabilir şerit (bilgisayarda fareyle üzerinde gezinince döner)
+  const cardMedia = (p, inner) => {
+    const imgs = pImgs(p);
+    if (imgs.length < 2) return media(p, "", inner);
+    return `<div class="shot pcar" data-n="${imgs.length}">
+      <div class="pcar__track">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(prodName(p))}${i ? " — " + (i + 1) : ""}" loading="lazy" draggable="false">`).join("")}</div>
+      <div class="pcar__bars" aria-hidden="true">${imgs.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+      ${inner}</div>`;
+  };
   const cardHTML = (p) => `
     <article class="card" data-id="${esc(p.id)}">
-      ${media(p, "", `
+      ${cardMedia(p, `
         <button class="fav${favs.includes(p.id) ? " is-active" : ""}" data-fav="${esc(p.id)}" aria-label="${esc(t("action.addFav"))}" aria-pressed="${favs.includes(p.id)}"><svg><use href="#i-heart"/></svg></button>
         <button class="card__add" data-bookmodel="${esc(p.id)}">${esc(t("action.book"))}</button>`)}
       <div class="card__info">
@@ -149,14 +160,7 @@
     const card = e.target.closest(".card");
     if (!card) return;
     ev("product_click", { p: card.dataset.id });
-    // Fotoğrafa dokununca büyük görünümde açılır; aynı kategorideki fotoğraflar arasında kaydırılabilir
-    if (e.target.closest(".shot img")) {
-      const withImg = PRODUCTS.filter((p) => (filter === "all" || p.cat === filter) && p.image);
-      const i = withImg.findIndex((p) => p.id === card.dataset.id);
-      if (i < 0) return;
-      const list = withImg.map((p) => ({ src: p.image, alt: prodName(p) }));
-      openViewer(i, list, (n) => list[n]?.alt || "", "product_photo");
-    }
+    openPD(card.dataset.id);
   });
 
   // ================= FAVORİ & SEPET =================
@@ -190,8 +194,104 @@
     $$('[data-count="fav"]').forEach((b) => { b.textContent = favs.length; b.classList.toggle("is-visible", favs.length > 0); });
     renderGrid();
     renderFav();
+    if (pdId && !$("#panel-product").hidden) { const i = pdIndex; renderPD(); requestAnimationFrame(() => { pdGo(i, false); pdSync(); }); }
     if (!$("#search").hidden) runSearch();
   };
+
+  // ================= KART FOTOĞRAF ŞERİDİ =================
+  const pcarIdx = (tr) => Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth));
+  const pcarBars = (car) => { const i = pcarIdx($(".pcar__track", car)); $$(".pcar__bars i", car).forEach((b, k) => b.classList.toggle("on", k === i)); };
+  document.addEventListener("scroll", (e) => { const tr = e.target.closest?.(".pcar__track"); if (tr) pcarBars(tr.parentElement); }, true);
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    // Bilgisayar: fare fotoğrafın üzerinde sağa sola gezdikçe diğer fotoğraflar görünür (Trendyol gibi)
+    document.addEventListener("mousemove", (e) => {
+      const car = e.target.closest?.(".pcar"); if (!car) return;
+      const r = car.getBoundingClientRect(), n = +car.dataset.n;
+      let i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+      if (document.dir === "rtl") i = n - 1 - i;
+      const tr = $(".pcar__track", car);
+      if (pcarIdx(tr) !== i) { tr.scrollTo({ left: (document.dir === "rtl" ? -1 : 1) * i * tr.clientWidth, behavior: "instant" }); pcarBars(car); }
+    });
+    document.addEventListener("mouseout", (e) => {
+      const car = e.target.closest?.(".pcar"); if (!car || car.contains(e.relatedTarget)) return;
+      const tr = $(".pcar__track", car); tr.scrollTo({ left: 0, behavior: "instant" }); pcarBars(car);
+    });
+  }
+
+  // ================= MODEL SAYFASI =================
+  let pdId = null, pdIndex = 0;
+  const pdWa = (p) => waLink() + "?text=" + encodeURIComponent(t("pd.askMsg", { name: prodName(p) }));
+  function renderPD() {
+    const p = PRODUCTS.find((x) => String(x.id) === String(pdId)); if (!p) return;
+    const imgs = pImgs(p), n = imgs.length;
+    const rows = [["pd.silhouette", catName(p.cat)], ...["fabric", "neckline", "sleeve", "back", "train", "color"].map((f) => ["pd." + f, p[f]])].filter(([, v]) => v);
+    const similar = [...PRODUCTS.filter((x) => x.id !== p.id && x.cat === p.cat), ...PRODUCTS.filter((x) => x.id !== p.id && x.cat !== p.cat)].slice(0, 4);
+    const isFav = favs.includes(String(p.id));
+    $("#pdBody").innerHTML = `
+      <div class="pd__top">
+        <div class="pd__gallery">
+          ${n > 1 ? `<div class="pd__thumbs">${imgs.map((src, i) => `<button type="button" class="pd__thumb${i === 0 ? " on" : ""}" data-pdthumb="${i}" aria-label="${esc(t("pd.photo", { i: i + 1, n }))}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+          <div class="pd__main">
+            ${n ? `<div class="pd__track" id="pdTrack">${imgs.map((src, i) => `<button type="button" class="pd__slide" data-pdview="${i}"><img src="${esc(src)}" alt="${esc(prodName(p))} — ${esc(t("pd.photo", { i: i + 1, n }))}" ${i ? 'loading="lazy"' : ""} draggable="false"></button>`).join("")}</div>`
+                : `<div class="shot pd__ph"><svg preserveAspectRatio="xMidYMax meet" class="gown"><use href="#${esc(p.gown)}"/></svg></div>`}
+            ${n > 1 ? `<button type="button" class="pd__nav pd__prev" data-pdstep="-1" aria-label="${esc(t("show.prev"))}"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="pd__nav pd__next" data-pdstep="1" aria-label="${esc(t("show.next"))}"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="pd__dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+            <span class="pd__count" id="pdCount">1 / ${n}</span>` : ""}
+          </div>
+        </div>
+        <div class="pd__info">
+          <p class="pd__cat">${esc(catName(p.cat))}</p>
+          <h1 class="pd__name" id="pdTitle">${esc(prodName(p))}</h1>
+          <div class="pd__actions">
+            <button class="btn pd__book" data-bookmodel="${esc(p.id)}">${esc(t("action.book"))}</button>
+            <button class="pd__fav fav${isFav ? " is-active" : ""}" data-fav="${esc(p.id)}" aria-pressed="${isFav}" aria-label="${esc(t("action.addFav"))}"><svg><use href="#i-heart"/></svg></button>
+          </div>
+          <a class="btn btn--outline pd__wa" href="${pdWa(p)}" target="_blank" rel="noopener" data-track="whatsapp_click"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp"/></svg>${esc(t("pd.ask"))}</a>
+          ${p.desc ? `<section class="pd__sec"><h2>${esc(t("pd.about"))}</h2><p>${esc(p.desc).replace(/\n/g, "<br>")}</p></section>` : ""}
+          ${(p.highlights || []).length ? `<section class="pd__sec"><h2>${esc(t("pd.highlights"))}</h2><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></section>` : ""}
+          <section class="pd__sec"><h2>${esc(t("pd.details"))}</h2><dl class="pd__dl">${rows.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
+          <section class="pd__sec pd__note"><h2>${esc(t("pd.atelier"))}</h2><p>${esc(t("pd.atelierText"))}</p></section>
+        </div>
+      </div>
+      ${similar.length ? `<div class="pd__similar"><h2 class="pd__simtitle">${esc(t("pd.similar"))}</h2><div class="grid pd__simgrid">${similar.map(cardHTML).join("")}</div></div>` : ""}`;
+    pdIndex = 0;
+  }
+  const pdGo = (i, smooth = true) => {
+    const tr = $("#pdTrack"); if (!tr) return;
+    const n = tr.children.length; i = Math.max(0, Math.min(n - 1, i));
+    tr.scrollTo({ left: (document.dir === "rtl" ? -1 : 1) * i * tr.clientWidth, behavior: smooth ? "smooth" : "instant" });
+  };
+  const pdSync = () => {
+    const tr = $("#pdTrack"); if (!tr) return;
+    pdIndex = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth));
+    $$(".pd__thumb").forEach((b, k) => b.classList.toggle("on", k === pdIndex));
+    $$(".pd__dots i").forEach((b, k) => b.classList.toggle("on", k === pdIndex));
+    const c = $("#pdCount"); if (c) c.textContent = (pdIndex + 1) + " / " + tr.children.length;
+    const pr = $(".pd__prev"), nx = $(".pd__next");
+    if (pr) pr.disabled = pdIndex === 0; if (nx) nx.disabled = pdIndex === tr.children.length - 1;
+  };
+  function openPD(id) {
+    pdId = id; renderPD();
+    openLayer("product");
+    $("#panel-product").scrollTop = 0;
+    requestAnimationFrame(pdSync);
+    ev("product_view", { p: id });
+  }
+  $("#pdBody").addEventListener("scroll", (e) => { if (e.target.id === "pdTrack") pdSync(); }, true);
+  $("#pdBody").addEventListener("click", (e) => {
+    const th = e.target.closest("[data-pdthumb]"); if (th) return pdGo(+th.dataset.pdthumb);
+    const st = e.target.closest("[data-pdstep]"); if (st) return pdGo(pdIndex + (+st.dataset.pdstep) * (document.dir === "rtl" ? -1 : 1));
+    const vw = e.target.closest("[data-pdview]");
+    if (vw) {
+      const p = PRODUCTS.find((x) => String(x.id) === String(pdId));
+      const list = pImgs(p).map((src) => ({ src, alt: prodName(p) }));
+      return openViewer(+vw.dataset.pdview, list, () => prodName(p), "product_photo");
+    }
+    if (e.target.closest("button, a")) return;
+    const card = e.target.closest(".card");
+    if (card) { openPD(card.dataset.id); }
+  });
 
   // ================= TIKLAMALAR =================
   document.addEventListener("click", (e) => {

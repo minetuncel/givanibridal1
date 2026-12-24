@@ -84,6 +84,12 @@ function cleanBlog(list) {
   }).filter((p) => p.title);
 }
 
+// Her model için en fazla 5 fotoğraf; ilk fotoğraf kapak (image) olarak da tutulur
+function prodMedia(p) {
+  const imgs = [...new Set([...(Array.isArray(p.images) ? p.images : []), p.image].map(imgUrl).filter(Boolean))].slice(0, 5);
+  return { images: imgs, image: imgs[0] || null };
+}
+
 function cleanProducts(list) {
   if (!Array.isArray(list)) return null;
   return list.slice(0, 300).map((p, i) => ({
@@ -92,7 +98,11 @@ function cleanProducts(list) {
     cat: CATS.includes(p.cat) ? p.cat : "sade",
     price: p.price === "" || p.price == null || isNaN(Number(p.price)) ? null : Math.max(0, Math.round(Number(p.price))),
     gown: GOWNS.includes(p.gown) ? p.gown : "g-aline",
-    image: imgUrl(p.image),
+    ...prodMedia(p),
+    desc: U.text(p.desc, 2000),
+    fabric: U.str(p.fabric, 80), neckline: U.str(p.neckline, 80), sleeve: U.str(p.sleeve, 80),
+    back: U.str(p.back, 80), train: U.str(p.train, 80), color: U.str(p.color, 80),
+    highlights: (Array.isArray(p.highlights) ? p.highlights : []).map((h) => U.str(h, 140)).filter(Boolean).slice(0, 8),
     visible: p.visible !== false
   }));
 }

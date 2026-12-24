@@ -594,7 +594,7 @@
     $("#productList").innerHTML = list.length ? list.map((p, i) => `
       <div class="pcard${p.visible === false ? " is-hidden" : ""}">
         <div class="pcard__img">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : gownSvg(p.gown)}</div>
-        <div class="pcard__body"><strong>${esc(p.name || "İsimsiz model")}</strong><span>${CATS[p.cat]} · ${p.price != null ? "₺ " + fmt(p.price) : "Fiyat yok"}${p.visible === false ? " · Gizli" : ""}</span></div>
+        <div class="pcard__body"><strong>${esc(p.name || "İsimsiz model")}</strong><span>${CATS[p.cat]} · ${(p.images || (p.image ? [p.image] : [])).length} fotoğraf · ${p.price != null ? "₺ " + fmt(p.price) : "Fiyat yok"}${p.visible === false ? " · Gizli" : ""}</span></div>
         <div class="pcard__actions">
           <button class="icon-btn" data-p-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="Öne al" title="Öne al"><svg><use href="#a-left"/></svg></button>
           <button class="icon-btn" data-p-down="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="Geri al" title="Geri al"><svg><use href="#a-right"/></svg></button>
@@ -607,38 +607,74 @@
   loaders.products = async () => { await loadContent(); renderProducts(); };
 
   const pDlg = $("#productDlg"), pForm = $("#productForm");
-  let pEdit = null, pIndex = -1, pOldImage = null;
-  const pPreview = () => { $("#pimgBox").innerHTML = pEdit.image ? `<img src="${esc(pEdit.image)}" alt="">` : gownSvg(pEdit.gown); $("#pimgRemove").hidden = !pEdit.image; };
+  const PMAX = 5, PFIELDS = ["fabric", "neckline", "sleeve", "back", "train", "color"];
+  let pEdit = null, pIndex = -1, pOrig = [];
+  const pImgs = () => pEdit.images;
+  function pPreview() {
+    const imgs = pImgs();
+    $("#pimgs").innerHTML = imgs.map((src, i) => `
+      <div class="pimgs__item">
+        <img src="${esc(src)}" alt="">
+        ${i === 0 ? '<span class="pimgs__cover">Kapak</span>' : ""}
+        <div class="pimgs__tools">
+          <button type="button" class="icon-btn" data-pi-left="${i}" ${i === 0 ? "disabled" : ""} aria-label="Öne al"><svg><use href="#a-left"/></svg></button>
+          <button type="button" class="icon-btn" data-pi-del="${i}" aria-label="Kaldır"><svg><use href="#a-trash"/></svg></button>
+          <button type="button" class="icon-btn" data-pi-right="${i}" ${i === imgs.length - 1 ? "disabled" : ""} aria-label="Geri al"><svg><use href="#a-right"/></svg></button>
+        </div>
+      </div>`).join("") + (imgs.length < PMAX ? `
+      <label class="pimgs__add" for="pimgInput">${imgs.length ? "" : gownSvg(pEdit.gown)}<span>+ Fotoğraf ekle<br><small>${PMAX - imgs.length} yer kaldı</small></span></label>` : "");
+  }
   const pGowns = () => { $("#gownPick").innerHTML = GOWNS.map((g) => `<button type="button" data-g="${g}" class="${g === pEdit.gown ? "on" : ""}" aria-label="${g}">${gownSvg(g)}</button>`).join(""); };
   function openProduct(i) {
     pIndex = i;
-    pEdit = i >= 0 ? { ...content.products[i] } : { id: "p" + Date.now().toString(36), name: "", cat: "prenses", price: null, gown: "g-ball", image: null, visible: true };
-    pOldImage = pEdit.image;
+    const base = { id: "p" + Date.now().toString(36), name: "", cat: "prenses", price: null, gown: "g-ball", image: null, images: [], visible: true };
+    pEdit = i >= 0 ? { ...base, ...content.products[i] } : base;
+    pEdit.images = [...new Set([...(pEdit.images || []), pEdit.image].filter(Boolean))].slice(0, PMAX);
+    pOrig = [...pEdit.images];
     $("#productDlgTitle").textContent = i >= 0 ? "Modeli düzenle" : "Yeni model";
     pForm.name.value = pEdit.name || "";
     pForm.cat.value = pEdit.cat;
     pForm.price.value = pEdit.price ?? "";
     pForm.visible.checked = pEdit.visible !== false;
+    pForm.desc.value = pEdit.desc || "";
+    PFIELDS.forEach((f) => (pForm[f].value = pEdit[f] || ""));
+    pForm.highlights.value = (pEdit.highlights || []).join("\n");
     pPreview(); pGowns();
     pDlg.showModal();
   }
   $("#gownPick").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) { pEdit.gown = b.dataset.g; pGowns(); pPreview(); } });
-  $("#pimgInput").addEventListener("change", async (e) => {
-    const f = e.target.files[0]; e.target.value = "";
-    if (!f) return;
-    const save = $("#productSave"); save.disabled = true; $("#pimgBox").style.opacity = .5;
-    try { pEdit.image = await upload(f, 1400); pPreview(); }
-    catch { toast("Fotoğraf yüklenemedi"); }
-    finally { save.disabled = false; $("#pimgBox").style.opacity = 1; }
+  $("#pimgs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const imgs = pImgs(), d = b.dataset;
+    if (d.piDel) imgs.splice(+d.piDel, 1);
+    else if (d.piLeft) { const i = +d.piLeft; [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]]; }
+    else if (d.piRight) { const i = +d.piRight; [imgs[i + 1], imgs[i]] = [imgs[i], imgs[i + 1]]; }
+    pPreview();
   });
-  $("#pimgRemove").addEventListener("click", () => { pEdit.image = null; pPreview(); });
+  $("#pimgInput").addEventListener("change", async (e) => {
+    const files = [...e.target.files].slice(0, PMAX - pImgs().length); e.target.value = "";
+    if (!files.length) return;
+    const save = $("#productSave"); save.disabled = true; $("#pimgs").style.opacity = .6;
+    for (const f of files) {
+      try { pImgs().push(await upload(f, 1600)); pPreview(); }
+      catch { toast(f.name + " yüklenemedi"); }
+    }
+    save.disabled = false; $("#pimgs").style.opacity = 1;
+  });
   $("#addProduct").addEventListener("click", () => openProduct(-1));
   pDlg.addEventListener("close", async () => {
-    if (pDlg.returnValue !== "save") { if (pEdit && pEdit.image && pEdit.image !== pOldImage) delImg(pEdit.image); return; }
-    Object.assign(pEdit, { name: pForm.name.value.trim(), cat: pForm.cat.value, price: pForm.price.value === "" ? null : Number(pForm.price.value), visible: pForm.visible.checked });
+    const now = pEdit ? pImgs() : [];
+    if (pDlg.returnValue !== "save") { now.filter((u) => !pOrig.includes(u)).forEach(delImg); return; }
+    Object.assign(pEdit, {
+      name: pForm.name.value.trim(), cat: pForm.cat.value, price: pForm.price.value === "" ? null : Number(pForm.price.value), visible: pForm.visible.checked,
+      desc: pForm.desc.value.trim(),
+      highlights: pForm.highlights.value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8),
+      images: now.slice(0, PMAX), image: now[0] || null
+    });
+    PFIELDS.forEach((f) => (pEdit[f] = pForm[f].value.trim()));
     const list = [...content.products];
     if (pIndex >= 0) list[pIndex] = pEdit; else list.unshift(pEdit);
-    if (await save({ products: list })) { if (pOldImage && pOldImage !== pEdit.image) delImg(pOldImage); renderProducts(); }
+    if (await save({ products: list })) { pOrig.filter((u) => !now.includes(u)).forEach(delImg); renderProducts(); }
   });
   $("#productList").addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -648,7 +684,7 @@
     if (d.pUp) { const i = +d.pUp; [list[i - 1], list[i]] = [list[i], list[i - 1]]; }
     else if (d.pDown) { const i = +d.pDown; [list[i + 1], list[i]] = [list[i], list[i + 1]]; }
     else if (d.pVis) { const i = +d.pVis; list[i] = { ...list[i], visible: list[i].visible === false }; }
-    else if (d.pDel) { const i = +d.pDel; if (!confirm("Bu model silinsin mi?")) return; const [rm] = list.splice(i, 1); if (await save({ products: list })) { delImg(rm.image); renderProducts(); } return; }
+    else if (d.pDel) { const i = +d.pDel; if (!confirm("Bu model silinsin mi?")) return; const [rm] = list.splice(i, 1); if (await save({ products: list })) { [...new Set([...(rm.images || []), rm.image].filter(Boolean))].forEach(delImg); renderProducts(); } return; }
     else return;
     if (await save({ products: list })) renderProducts();
   });

@@ -2361,3 +2361,83 @@ main { counter-reset: sec; }
 .book-modal .atelier-book { width: 100% !important; max-width: none !important; margin: 0 !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; display: block; }
 .book-modal .atelier-book__in { padding: clamp(28px, 4vw, 56px) clamp(22px, 4.5vw, 60px) !important; }
 @media (max-width: 760px) { .book-modal { width: 100% !important; } }
+
+/* =========== Kart fotoğraf şeridi (en fazla 5 fotoğraf) =========== */
+.pcar { position: relative; overflow: hidden; }
+.pcar__track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.pcar__track::-webkit-scrollbar { display: none; }
+.pcar__track img { position: relative !important; inset: auto !important; flex: 0 0 100%; width: 100% !important; height: 100% !important; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; user-select: none; -webkit-user-drag: none; }
+.pcar__bars { position: absolute; left: 12px; right: 54px; top: 14px; display: flex; gap: 4px; z-index: 2; pointer-events: none; transition: opacity .3s; }
+.pcar__bars i { flex: 1; height: 2px; background: rgba(255,255,255,.55); box-shadow: 0 0 3px rgba(0,0,0,.35); transition: background .3s; }
+.pcar__bars i.on { background: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .pcar__track { scroll-snap-type: none; overflow-x: hidden; }
+  .pcar__bars { opacity: 0; }
+  .card:hover .pcar__bars { opacity: 1; }
+}
+#productGrid .card, .pd__simgrid .card { cursor: pointer; }
+
+/* =========== Model sayfası (Trendyol Milla tarzı) =========== */
+#panel-product { background: var(--bg); }
+#panel-product .gallery__head { background: rgba(242,242,243,.9); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom-color: rgba(0,0,0,.06); }
+.pd { padding-block: clamp(16px, 2.5vw, 36px) clamp(40px, 6vw, 80px); }
+.pd__top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.pd__gallery { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: start; }
+.pd__gallery:not(:has(.pd__thumbs)) { grid-template-columns: minmax(0, 1fr); }
+.pd__thumbs { display: flex; flex-direction: column; gap: 10px; }
+.pd__thumb { padding: 0; border: 1px solid transparent; background: #fff; aspect-ratio: 3 / 4; cursor: pointer; opacity: .6; transition: opacity .3s, border-color .3s; border-radius: 2px; overflow: hidden; }
+.pd__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd__thumb.on, .pd__thumb:hover { opacity: 1; border-color: var(--ink); }
+.pd__main { position: relative; aspect-ratio: 3 / 4; max-height: calc(100vh - 140px); max-height: calc(100svh - 140px); background: #e9e9eb; overflow: hidden; border-radius: 2px; }
+.pd__track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pd__track::-webkit-scrollbar { display: none; }
+.pd__slide { flex: 0 0 100%; padding: 0; border: 0; background: none; scroll-snap-align: start; cursor: zoom-in; }
+.pd__slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; touch-action: pan-x pan-y; }
+.pd__ph { position: absolute !important; inset: 0; aspect-ratio: auto !important; }
+.pd__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.88); display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .3s; z-index: 2; }
+.pd__nav svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pd__prev { left: 12px; } .pd__next { right: 12px; }
+.pd__main:hover .pd__nav:not(:disabled) { opacity: 1; }
+[dir="rtl"] .pd__nav svg { transform: scaleX(-1); }
+.pd__dots { position: absolute; left: 0; right: 0; bottom: 14px; display: none; justify-content: center; gap: 6px; pointer-events: none; }
+.pd__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.pd__dots i.on { background: #fff; }
+.pd__count { position: absolute; top: 12px; right: 12px; padding: 5px 10px; background: rgba(0,0,0,.45); color: #fff; font-size: 12px; letter-spacing: .08em; border-radius: 2px; direction: ltr; }
+
+.pd__info { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 18px; }
+.pd__cat { margin: 0; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.pd__name { margin: -8px 0 4px; font-size: clamp(34px, 3.6vw, 54px); font-weight: 400; letter-spacing: -.03em; line-height: 1.05; }
+.pd__actions { display: flex; gap: 10px; }
+.pd__book { flex: 1; min-height: 54px !important; }
+.pd__fav { position: static !important; width: 54px; height: 54px; border: 1px solid var(--hair) !important; border-radius: 2px !important; display: grid; place-items: center; background: transparent !important; opacity: 1 !important; transform: none !important; }
+.pd__fav svg { width: 22px; height: 22px; }
+.pd__wa { display: inline-flex !important; align-items: center; justify-content: center; gap: 10px; min-height: 50px !important; }
+.pd__wa svg { width: 20px; height: 20px; fill: none; stroke: #25d366; stroke-width: 1.6; }
+.pd__sec { border-top: 1px solid var(--hair); padding-top: 18px; }
+.pd__sec h2 { margin: 0 0 12px; font-size: 12px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
+.pd__sec p { margin: 0; font-size: 16px; line-height: 1.75; color: #3a3a3c; }
+.pd__sec ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 16px; line-height: 1.6; color: #3a3a3c; }
+.pd__dl { margin: 0; display: grid; }
+.pd__dl > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair-2); font-size: 15px; }
+.pd__dl dt { color: var(--muted); }
+.pd__dl dd { margin: 0; color: var(--ink); }
+.pd__note p { font-size: 15px; color: var(--muted); }
+.pd__similar { margin-top: clamp(48px, 6vw, 88px); }
+.pd__simtitle { margin: 0 0 24px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 400; letter-spacing: -.02em; }
+.pd__simgrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+[dir="rtl"] .pd__cat, [dir="rtl"] .pd__sec h2 { letter-spacing: 0; }
+
+@media (max-width: 900px) {
+  .pd { padding-inline: 0 !important; padding-top: 0; }
+  .pd__top { grid-template-columns: 1fr; gap: 22px; }
+  .pd__gallery { grid-template-columns: 1fr !important; }
+  .pd__thumbs { display: none; }
+  .pd__main { max-height: none; border-radius: 0; }
+  .pd__nav { display: none; }
+  .pd__dots { display: flex; }
+  .pd__info { position: static; padding-inline: 20px; }
+  /* Randevu ve favori butonları ekranın altında sabit */
+  .pd__actions { position: sticky; bottom: 0; z-index: 3; margin-inline: -20px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: rgba(242,242,243,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--hair-2); order: 99; }
+  .pd__similar { padding-inline: 20px; }
+  .pd__simgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
